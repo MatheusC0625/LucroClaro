@@ -77,3 +77,16 @@ export function shiftYears(date: ISODate, years: number): ISODate {
   const dayText = String(Math.min(day, lastDay)).padStart(2, '0')
   return `${String(targetYear).padStart(4, '0')}-${monthText}-${dayText}`
 }
+
+const longDateFormatter = new Intl.DateTimeFormat('pt-BR', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+export function formatLongDate(date: ISODate): string {
+  const text = longDateFormatter.format(toUTC(date))
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
