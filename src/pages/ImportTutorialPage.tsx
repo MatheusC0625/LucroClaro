@@ -8,8 +8,8 @@ export function ImportTutorialPage() {
       <div>
         <h1 className="text-2xl font-bold">Como importar as vendas da sua loja</h1>
         <p className="mt-2 max-w-prose text-slate-600">
-          São duas partes: baixar o relatório na Shopee e enviar o arquivo aqui. Os prints usam um relatório de exemplo,
-          com dados inventados.
+          São duas partes: baixar o relatório na Shopee e enviar o arquivo aqui. Nas imagens do Lucro Claro, o relatório
+          é um exemplo com dados inventados.
         </p>
       </div>
 
@@ -52,11 +52,11 @@ export function ImportTutorialPage() {
 
           {section.id === 'shopee' && (
             <p className="text-sm text-slate-600">
-              Passos baseados no artigo{' '}
+              Telas da Central do Vendedor em 01/12/2026. Os menus podem mudar com o tempo. Para saber mais, veja o artigo{' '}
               <a href={SHOPEE_ARTICLE_URL} target="_blank" rel="noreferrer" className="font-semibold underline">
                 Tudo sobre Minha Renda
               </a>
-              , da Shopee, de 24/03/2026. Os menus podem mudar com o tempo.
+              , da Shopee.
             </p>
           )}
         </section>

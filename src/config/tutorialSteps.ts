@@ -29,14 +29,34 @@ export const tutorialSections: TutorialSection[] = [
           'No menu lateral, na parte de Finanças, clique em Minha Renda.',
           'Digite a senha da sua conta da Shopee quando ela pedir.',
         ],
+        image: {
+          src: '/tutorial/shopee-menu.png',
+          alt: 'Menu lateral da Central do Vendedor com Finanças e Minha Renda destacados',
+        },
       },
       {
-        title: 'Baixe o relatório de renda',
+        title: 'Exporte o relatório',
         instructions: [
-          'Vá em Detalhes da Renda e escolha Pedidos Completos.',
-          'Selecione o período que quer analisar e exporte o relatório de renda.',
+          'Em Detalhes da renda, clique em Pedidos Completos.',
+          'O filtro de datas vem em "Essa Semana". Clique nele e escolha o período que quer analisar.',
+          'Clique em Exportar.',
+        ],
+        image: {
+          src: '/tutorial/shopee-exportar.png',
+          alt: 'Quadro Detalhes da renda com a aba Pedidos Completos e o botão Exportar destacados',
+        },
+      },
+      {
+        title: 'Baixe o arquivo',
+        instructions: [
+          'Clique no ícone de lista ao lado de Exportar para abrir os Relatórios mais recentes.',
+          'Clique em Baixar ao lado do arquivo que começa com "Income".',
           'Salve o arquivo .xlsx no computador. Não precisa abrir nem alterar nada nele.',
         ],
+        image: {
+          src: '/tutorial/shopee-baixar.png',
+          alt: 'Janela Relatórios mais recentes com o botão Baixar destacado',
+        },
       },
     ],
   },
