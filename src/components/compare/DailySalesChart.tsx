@@ -67,7 +67,7 @@ export function DailySalesChart({ report, highestDay }: { report: MonthReport; h
               />
               <YAxis hide domain={[0, Math.max(highestDay, 1)]} />
               <Tooltip
-                cursor={{ fill: 'rgba(100, 116, 139, 0.18)' }}
+                cursor={{ fill: 'rgba(100, 116, 139, 0.18)', stroke: 'none' }}
                 content={({ active, payload }) => (
                   <DayTooltip day={active ? (payload?.[0]?.payload as DaySales | undefined) : undefined} />
                 )}

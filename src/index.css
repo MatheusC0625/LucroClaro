@@ -93,8 +93,7 @@ html.dark .recharts-cartesian-axis-tick-value {
   stroke: var(--chart-grid);
 }
 
-html.dark .recharts-default-tooltip {
-  background-color: #0b111e !important;
-  border-color: #374151 !important;
-  color: #dde2ea;
+html.dark .recharts-tooltip-wrapper .bg-white {
+  background-color: #0b111e;
+  border-color: #374151;
 }

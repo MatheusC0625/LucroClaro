@@ -11,6 +11,8 @@ import {
 } from 'recharts'
 import type { ProductSummary } from '../../services/calculations/ranking'
 import { formatCurrency } from '../../services/format/currency'
+import { productLabel } from '../../services/format/productMessages'
+import type { Cents } from '../../types/money'
 import { cardClass } from '../ui/styles'
 
 const GAIN_COLOR = 'var(--chart-main)'
@@ -24,10 +26,40 @@ const chartLabel = (product: ProductSummary) =>
 const formatAxis = (value: number) =>
   new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
 
+interface ChartRow {
+  key: string
+  name: string
+  fullName: string
+  profit: Cents
+  lucro: number
+}
+
+function ProfitTooltip({ row }: { row: ChartRow | undefined }) {
+  if (!row) return null
+  const loss = row.profit < 0
+
+  return (
+    <div className="max-w-72 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-md">
+      <p className="font-semibold">{row.fullName}</p>
+      <p className="mt-1 flex items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="h-1 w-3 rounded-full"
+          style={{ background: loss ? LOSS_COLOR : GAIN_COLOR }}
+        />
+        <span className="text-slate-600">{loss ? 'Prejuízo' : 'Lucro'}</span>
+        <strong className="ml-auto pl-3">{formatCurrency(Math.abs(row.profit))}</strong>
+      </p>
+    </div>
+  )
+}
+
 export function ProfitChart({ products }: { products: ProductSummary[] }) {
-  const data = products.map((product) => ({
+  const data: ChartRow[] = products.map((product) => ({
     key: product.key,
     name: chartLabel(product),
+    fullName: productLabel(product),
+    profit: product.profit,
     lucro: product.profit / 100,
   }))
 
@@ -46,7 +78,12 @@ export function ProfitChart({ products }: { products: ProductSummary[] }) {
             <CartesianGrid strokeDasharray="3 3" horizontal={false} />
             <XAxis type="number" tickFormatter={formatAxis} tick={{ fontSize: 12 }} />
             <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} />
-            <Tooltip formatter={(value) => formatCurrency(Math.round(Number(value) * 100))} />
+            <Tooltip
+              cursor={{ fill: 'rgba(100, 116, 139, 0.18)', stroke: 'none' }}
+              content={({ active, payload }) => (
+                <ProfitTooltip row={active ? (payload?.[0]?.payload as ChartRow | undefined) : undefined} />
+              )}
+            />
             <ReferenceLine x={0} stroke="var(--chart-compare)" />
             <Bar dataKey="lucro" name="Lucro">
               {data.map((row) => (

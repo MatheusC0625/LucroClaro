@@ -128,7 +128,7 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
             <YAxis tickFormatter={formatAxis} width={80} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
             <ReferenceLine y={0} stroke="var(--chart-compare)" />
             <Tooltip
-              cursor={{ fill: 'rgba(100, 116, 139, 0.15)' }}
+              cursor={{ fill: 'rgba(100, 116, 139, 0.15)', stroke: 'none' }}
               content={({ active, payload }) => (
                 <ChartTooltip row={active ? (payload?.[0]?.payload as ChartRow | undefined) : undefined} />
               )}
