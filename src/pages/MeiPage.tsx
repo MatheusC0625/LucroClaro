@@ -8,6 +8,7 @@ import { formatCurrency } from '../services/format/currency'
 import { formatDate } from '../services/format/date'
 import { describeDas, describeMeiStatus } from '../services/format/meiMessages'
 import { formatPercent } from '../services/format/percent'
+import { PageHeader } from '../components/ui/PageHeader'
 
 const toneByLevel = { ok: 'ok', warning: 'warning', exceeded: 'danger', 'far-exceeded': 'danger' } as const
 
@@ -27,12 +28,9 @@ export function MeiPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Controle MEI</h1>
-        <p className="mt-2 max-w-prose text-slate-600">
-          Acompanhe quanto você já faturou no ano em relação ao limite do MEI e não esqueça do DAS.
-        </p>
-      </div>
+      <PageHeader eyebrow="Sua loja" title="Controle MEI">
+        Acompanhe quanto você já faturou no ano em relação ao limite do MEI e não esqueça do DAS.
+      </PageHeader>
 
       <div
         role={needsAttention ? 'alert' : 'status'}

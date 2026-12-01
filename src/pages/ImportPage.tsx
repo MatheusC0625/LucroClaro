@@ -15,6 +15,7 @@ import {
 } from '../services/import/columns'
 import { normalizeOrders, type NormalizeResult } from '../services/import/normalizeOrders'
 import { readSpreadsheetFile, type ParsedSheet } from '../services/import/readSpreadsheet'
+import { PageHeader } from '../components/ui/PageHeader'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 
@@ -93,12 +94,9 @@ export function ImportPage() {
 
   return (
     <section className="flex max-w-3xl flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Analisar a minha loja</h1>
-        <p className="mt-2 max-w-prose text-slate-600">
-          Solte aqui o relatório que você baixou da Shopee. O resultado aparece na hora.
-        </p>
-      </div>
+      <PageHeader eyebrow="Sua loja" title="Analisar a minha loja">
+        Solte aqui o relatório que você baixou da Shopee. O resultado aparece na hora.
+      </PageHeader>
 
       <FileDropzone onFile={handleFile} disabled={busy} />
 

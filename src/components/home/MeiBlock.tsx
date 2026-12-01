@@ -18,6 +18,7 @@ export function MeiBlock() {
   return (
     <StatBlock
       title="Limite do MEI"
+      icon="shield"
       value={formatPercent(summary.ratio)}
       caption={`usado em ${today.slice(0, 4)}`}
       footnote={

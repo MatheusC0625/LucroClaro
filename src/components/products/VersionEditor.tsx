@@ -94,7 +94,7 @@ export function VersionEditor({ sku, name, product, orders, context, onSave }: V
       {versions.length > 0 && (
         <ul className="flex flex-col gap-3">
           {versions.map((version) => (
-            <li key={version.id} className="rounded-lg border border-slate-200 bg-white p-3">
+            <li key={version.id} className="rounded-lg border border-slate-200 bg-surface p-3">
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <div className="sm:col-span-3">
                   <NameInput

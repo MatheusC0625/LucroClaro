@@ -1,17 +1,14 @@
 import { Link } from 'react-router-dom'
 import { cardClass, primaryButtonClass } from '../components/ui/styles'
 import { SHOPEE_ARTICLE_URL, tutorialSections } from '../config/tutorialSteps'
+import { PageHeader } from '../components/ui/PageHeader'
 
 export function ImportTutorialPage() {
   return (
     <section className="flex max-w-3xl flex-col gap-8">
-      <div>
-        <h1 className="text-xl font-semibold">Como importar as vendas da sua loja</h1>
-        <p className="mt-2 max-w-prose text-slate-600">
-          São duas partes: baixar o relatório na Shopee e enviar o arquivo aqui. Nas imagens do Lucro Claro, o relatório
-          é um exemplo com dados inventados.
-        </p>
-      </div>
+      <PageHeader eyebrow="Ajuda" title="Como importar as vendas da sua loja">
+        São duas partes: baixar o relatório na Shopee e enviar o arquivo aqui. Nas imagens do Lucro Claro, o relatório é um exemplo com dados inventados.
+      </PageHeader>
 
       {tutorialSections.map((section) => (
         <section key={section.id} aria-labelledby={`tutorial-${section.id}`} className="flex flex-col gap-4">

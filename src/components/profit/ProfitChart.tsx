@@ -39,7 +39,7 @@ function ProfitTooltip({ row }: { row: ChartRow | undefined }) {
   const loss = row.profit < 0
 
   return (
-    <div className="max-w-72 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-md">
+    <div className="max-w-72 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm shadow-md">
       <p className="font-semibold">{row.fullName}</p>
       <p className="mt-1 flex items-center gap-2">
         <span

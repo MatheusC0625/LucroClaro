@@ -13,6 +13,7 @@ import {
 } from '../services/calculations/monthReport'
 import { todayISO } from '../services/format/date'
 import { describeMonthComparison } from '../services/format/monthMessages'
+import { PageHeader } from '../components/ui/PageHeader'
 
 export function ComparePage() {
   const data = useOrdersAndCosts()
@@ -28,7 +29,7 @@ export function ComparePage() {
   if (!defaults) {
     return (
       <section className={`${cardClass} max-w-prose`}>
-        <h1 className="text-xl font-semibold">Comparar meses</h1>
+        <h1 className="text-2xl font-normal tracking-tight">Comparar meses</h1>
         <p className="mt-2 text-slate-700">Importe um relatório da Shopee para comparar um mês com outro.</p>
         <Link to="/importar" className={`${primaryButtonClass} mt-4 inline-block`}>
           Importar meu relatório
@@ -50,10 +51,9 @@ export function ComparePage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <div>
-        <h1 className="text-xl font-semibold">Comparar meses</h1>
-        <p className="mt-1 text-slate-600">Escolha dois meses e veja um ao lado do outro.</p>
-      </div>
+      <PageHeader eyebrow="Visão geral" title="Comparar meses">
+        Escolha dois meses e veja um ao lado do outro.
+      </PageHeader>
 
       {months.length === 1 ? (
         <p className="rounded-lg bg-amber-50 p-4 text-amber-900">

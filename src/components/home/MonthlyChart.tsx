@@ -3,7 +3,7 @@ import type { MonthPoint } from '../../services/calculations/monthlySeries'
 import type { Month } from '../../services/calculations/monthReport'
 import { formatCurrency } from '../../services/format/currency'
 import { formatMonth, formatShortMonth } from '../../services/format/monthMessages'
-import { inputClass, labelClass } from '../ui/styles'
+import { inputClass, labelClass, sectionTitleClass } from '../ui/styles'
 
 const SALES_COLOR = 'var(--chart-sales)'
 const PROFIT_COLOR = 'var(--chart-main)'
@@ -23,7 +23,7 @@ function ChartTooltip({ row }: { row: ChartRow | undefined }) {
   const loss = row.profit !== null && row.profit < 0
 
   return (
-    <div className="min-w-48 rounded-lg border border-slate-200 bg-white text-sm shadow-md">
+    <div className="min-w-48 rounded-lg border border-slate-200 bg-surface text-sm shadow-md">
       <div className="flex justify-between gap-4 border-b border-slate-200 px-3 py-2">
         <span className="font-semibold">{formatMonth(row.month)}</span>
         <span className="text-slate-600">
@@ -73,10 +73,10 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
   const hasLoss = series.some((point) => point.profit !== null && point.profit < 0)
 
   return (
-    <section className="border-t border-slate-200 pt-8" aria-labelledby="grafico-meses">
+    <section id="mes-a-mes" className="scroll-mt-20" aria-labelledby="grafico-meses">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="grafico-meses" className="text-xl font-semibold">
+          <h2 id="grafico-meses" className={sectionTitleClass}>
             Vendas e lucro mês a mês
           </h2>
           <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
@@ -110,7 +110,7 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
       <div
         role="img"
         aria-label="Gráfico de barras com vendas e lucro de cada mês. Os mesmos números estão na tabela a seguir."
-        className="mt-4 h-72 cursor-pointer"
+        className="mt-4 h-80 cursor-pointer rounded-lg border border-slate-200 bg-card p-3"
       >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart

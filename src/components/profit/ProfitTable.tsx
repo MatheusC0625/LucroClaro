@@ -11,7 +11,7 @@ const headerClass = 'px-3 py-2 text-right font-semibold'
 
 export function ProfitTable({ products, registeredSkus }: ProfitTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-surface">
       <table className="w-full min-w-[44rem] text-sm">
         <caption className="sr-only">Vendas, custos, lucro e margem de cada produto no período</caption>
         <thead className="border-b border-slate-200 text-slate-700">

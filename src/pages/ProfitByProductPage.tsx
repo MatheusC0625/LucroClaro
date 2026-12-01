@@ -11,6 +11,7 @@ import { findLosers, sortProducts, type ProductSortKey } from '../services/calcu
 import { summarizeByProduct } from '../services/calculations/ranking'
 import { formatDate, todayISO } from '../services/format/date'
 import { describeProductOverview } from '../services/format/productMessages'
+import { PageHeader } from '../components/ui/PageHeader'
 
 const sortOptions: { value: ProductSortKey; label: string }[] = [
   { value: 'profit', label: 'Lucro' },
@@ -47,12 +48,9 @@ export function ProfitByProductPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-semibold">Lucro por produto</h1>
-        <p className="mt-2 max-w-prose text-slate-600">
-          Descubra quais produtos deixam dinheiro no seu bolso e quais estão dando prejuízo.
-        </p>
-      </div>
+      <PageHeader eyebrow="Visão geral" title="Lucro por produto">
+        Descubra quais produtos deixam dinheiro no seu bolso e quais estão dando prejuízo.
+      </PageHeader>
 
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
@@ -66,7 +64,7 @@ export function ProfitByProductPage() {
                 className={`rounded-full border px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                   presetId === option.id
                     ? 'border-brand-600 bg-brand-600 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
+                    : 'border-slate-300 bg-surface text-slate-800 hover:bg-slate-50'
                 }`}
               >
                 {option.label}

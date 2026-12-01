@@ -13,7 +13,7 @@ function DayTooltip({ day }: { day: DaySales | undefined }) {
   if (!day) return null
 
   return (
-    <div className="min-w-40 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-md">
+    <div className="min-w-40 rounded-lg border border-slate-200 bg-surface px-3 py-2 text-sm shadow-md">
       <p className="font-semibold">{formatDate(day.date)}</p>
       {day.orders === 0 ? (
         <p className="text-slate-600">Sem vendas</p>

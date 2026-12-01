@@ -4,6 +4,7 @@ import { FeesTab } from '../components/products/FeesTab'
 import { ProductsTab } from '../components/products/ProductsTab'
 import { Tabs } from '../components/ui/Tabs'
 import { useCostSettings } from '../hooks/useCostSettings'
+import { PageHeader } from '../components/ui/PageHeader'
 
 export function ProductsPage() {
   const { data, notice, saveProduct, saveExtraCost, deleteExtraCost, saveFee, deleteFee } =
@@ -12,10 +13,9 @@ export function ProductsPage() {
 
   return (
     <section>
-      <h1 className="text-xl font-semibold">Produtos e custos</h1>
-      <p className="mt-2 max-w-prose text-slate-600">
+      <PageHeader eyebrow="Sua loja" title="Produtos e custos">
         Quanto mais certos estes números, mais verdadeiro é o seu lucro.
-      </p>
+      </PageHeader>
 
       <p role="status" className="mt-3 h-6 text-sm font-medium text-brand-700">
         {notice}

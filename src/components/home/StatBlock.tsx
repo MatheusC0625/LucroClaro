@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react'
+import { Icon, type IconName } from '../ui/Icon'
 import { ProgressBar } from '../ui/ProgressBar'
 
 interface StatBlockProps {
   title: string
+  icon: IconName
   badge?: ReactNode
   value: ReactNode
   caption: string
@@ -10,21 +12,25 @@ interface StatBlockProps {
   children: ReactNode
 }
 
-export function StatBlock({ title, badge, value, caption, footnote, children }: StatBlockProps) {
+export function StatBlock({ title, icon, badge, value, caption, footnote, children }: StatBlockProps) {
   return (
-    <section aria-label={title} className="flex min-w-0 flex-col gap-4">
-      <div>
-        <div className="flex min-h-6 items-center gap-2">
-          <h2 className="text-sm font-semibold">{title}</h2>
-          {badge}
-        </div>
-        <p className="mt-2 flex flex-wrap items-baseline gap-x-2">
+    <section
+      aria-label={title}
+      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-card"
+    >
+      <div className="flex min-h-12 items-center gap-2 border-b border-slate-200 px-4">
+        <Icon name={icon} className="h-4 w-4 text-slate-600" />
+        <h3 className="mr-auto text-sm font-semibold">{title}</h3>
+        {badge}
+      </div>
+      <div className="flex flex-1 flex-col gap-4 p-4">
+        <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="text-2xl font-semibold">{value}</span>
           <span className="text-sm text-slate-600">{caption}</span>
         </p>
+        {children}
+        <p className="mt-auto text-sm text-slate-600">{footnote}</p>
       </div>
-      {children}
-      <p className="mt-auto text-sm text-slate-600">{footnote}</p>
     </section>
   )
 }
