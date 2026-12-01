@@ -56,8 +56,8 @@ export function ImportPreview({ result, saving, onImport }: ImportPreviewProps) 
                       <td className="py-2 pr-3 font-mono text-xs">{order.id}</td>
                       <td className="py-2 pr-3">{formatDate(order.createdDate)}</td>
                       <td className="py-2 pr-3">{order.items.map((item) => item.name).join(', ')}</td>
-                      <td className="py-2 pr-3 text-right">{formatCurrency(sold)}</td>
-                      <td className="py-2 text-right">{hasPayout ? formatCurrency(payout) : '—'}</td>
+                      <td className="whitespace-nowrap py-2 pr-3 text-right">{formatCurrency(sold)}</td>
+                      <td className="whitespace-nowrap py-2 text-right">{hasPayout ? formatCurrency(payout) : '—'}</td>
                     </tr>
                   )
                 })}

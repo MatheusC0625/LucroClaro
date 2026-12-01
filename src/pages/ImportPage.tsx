@@ -95,6 +95,11 @@ export function ImportPage() {
         <p className="mt-2 max-w-prose text-slate-600">
           Envie o relatório exportado da Central do Vendedor para o Lucro Claro ler as suas vendas.
         </p>
+        <p className="mt-2">
+          <Link to="/como-importar" className="font-semibold text-emerald-800 underline">
+            Não sabe como baixar o relatório? Veja o passo a passo com imagens
+          </Link>
+        </p>
       </div>
 
       <p className="max-w-prose rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">

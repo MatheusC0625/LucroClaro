@@ -21,7 +21,10 @@ export function HomePage() {
         <h1 className="text-2xl font-bold">Início</h1>
         <p className={`${cardClass} mt-6 max-w-prose text-slate-700`}>
           Ainda não há vendas guardadas. Importe um relatório da Central do
-          Vendedor ou veja a demonstração.
+          Vendedor ou veja a demonstração.{' '}
+          <Link to="/como-importar" className="font-semibold text-emerald-800 underline">
+            Ver o passo a passo
+          </Link>
         </p>
       </section>
     )
