@@ -15,8 +15,7 @@ export function AnimatedMoney({ cents }: { cents: Cents }) {
       value={shown}
       locales="pt-BR"
       format={{ style: 'currency', currency: 'BRL' }}
-      transformTiming={{ duration: 900, easing: 'ease-out' }}
-      className="whitespace-nowrap align-baseline tabular-nums [--number-flow-mask-height:0.15em]"
+      className="whitespace-nowrap align-baseline tabular-nums [line-height:0.85] [--number-flow-mask-height:0.15em]"
     />
   )
 }

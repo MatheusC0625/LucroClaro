@@ -4,6 +4,7 @@ import { formatCurrency } from '../../services/format/currency'
 import type { Order } from '../../types/order'
 import type { Product } from '../../types/product'
 import { VersionEditor } from '../products/VersionEditor'
+import { AnimatedMoney } from '../ui/AnimatedMoney'
 import { secondaryButtonClass } from '../ui/styles'
 
 interface ProductResultsProps {
@@ -37,7 +38,7 @@ function ResultRow({ product, hasCost }: { product: ProductSummary; hasCost: boo
           <>
             <p className="text-xs text-slate-600">{loss ? 'Prejuízo' : 'Lucro'}</p>
             <p className={`whitespace-nowrap text-lg font-bold ${loss ? 'text-red-700' : 'text-emerald-800'}`}>
-              {formatCurrency(Math.abs(product.profit))}
+              <AnimatedMoney cents={Math.abs(product.profit)} />
             </p>
           </>
         ) : (

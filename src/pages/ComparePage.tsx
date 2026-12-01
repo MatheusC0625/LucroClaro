@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MonthColumn } from '../components/compare/MonthColumn'
+import { AnimatedSentence } from '../components/ui/AnimatedSentence'
 import { cardClass, primaryButtonClass } from '../components/ui/styles'
 import { useOrdersAndCosts } from '../hooks/useOrdersAndCosts'
 import {
@@ -60,7 +61,7 @@ export function ComparePage() {
         </p>
       ) : (
         <p role="status" className="rounded-xl bg-emerald-700 p-5 text-xl font-bold leading-snug text-white">
-          {describeMonthComparison(first, second).replace(/R\$ /g, 'R$\u00a0')}
+          <AnimatedSentence text={describeMonthComparison(first, second)} />
         </p>
       )}
 

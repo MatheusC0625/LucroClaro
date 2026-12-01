@@ -1,3 +1,5 @@
+import { AnimatedMoney } from '../components/ui/AnimatedMoney'
+import { AnimatedSentence } from '../components/ui/AnimatedSentence'
 import { DayInput, MoneyInput } from '../components/ui/fields'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { cardClass, inputClass, labelClass } from '../components/ui/styles'
@@ -36,7 +38,7 @@ export function MeiPage() {
         role={needsAttention ? 'alert' : 'status'}
         className={`rounded-xl p-6 text-xl font-bold leading-snug shadow-sm md:text-2xl ${bannerByLevel[summary.level]}`}
       >
-        {describeMeiStatus(summary)}
+        <AnimatedSentence text={describeMeiStatus(summary)} />
       </div>
 
       <div className={cardClass}>
@@ -54,15 +56,15 @@ export function MeiPage() {
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
           <div>
             <dt className="text-sm text-slate-600">Faturado no ano</dt>
-            <dd className="text-xl font-bold">{formatCurrency(summary.yearRevenue)}</dd>
+            <dd className="text-xl font-bold"><AnimatedMoney cents={summary.yearRevenue} /></dd>
           </div>
           <div>
             <dt className="text-sm text-slate-600">Seu limite</dt>
-            <dd className="text-xl font-bold">{formatCurrency(summary.limit)}</dd>
+            <dd className="text-xl font-bold"><AnimatedMoney cents={summary.limit} /></dd>
           </div>
           <div>
             <dt className="text-sm text-slate-600">Ainda cabe</dt>
-            <dd className="text-xl font-bold">{formatCurrency(summary.remaining)}</dd>
+            <dd className="text-xl font-bold"><AnimatedMoney cents={summary.remaining} /></dd>
           </div>
         </dl>
         <p className="mt-4 text-sm text-slate-600">
@@ -75,7 +77,7 @@ export function MeiPage() {
           <h2 className="font-semibold">No ritmo de hoje</h2>
           <p className="mt-2 text-slate-700">
             Se você continuar vendendo no mesmo ritmo, termina o ano com cerca de{' '}
-            <strong>{formatCurrency(summary.projection.projectedYearTotal)}</strong> faturados.
+            <strong><AnimatedMoney cents={summary.projection.projectedYearTotal} /></strong> faturados.
           </p>
           {summary.projection.limitReachedOn && (
             <p className="mt-2 font-medium text-amber-900">
