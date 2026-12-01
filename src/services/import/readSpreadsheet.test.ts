@@ -46,6 +46,22 @@ describe('parseWorkbookBuffer', () => {
     expect(parsed.rows).toHaveLength(2)
   })
 
+  it('não troca dia por mês nas datas de um CSV', () => {
+    const csv = 'ID do pedido;Nome do produto;Data do pedido;Preço do produto\nP1;Sandália;02/11/2026;39,90'
+    const parsed = parseWorkbookBuffer(new TextEncoder().encode(csv).buffer as ArrayBuffer)
+
+    expect(parsed.rows[0]).toEqual(['P1', 'Sandália', '02/11/2026', '39,90'])
+  })
+
+  it('lê os acentos de um CSV salvo pelo Excel em Windows-1252', () => {
+    const csv = 'ID do pedido;Nome do produto;Data do pedido;Preço do produto\nP1;Sandália;02/11/2026;39,90'
+    const bytes = Uint8Array.from(csv, (char) => char.charCodeAt(0))
+    const parsed = parseWorkbookBuffer(bytes.buffer as ArrayBuffer)
+
+    expect(parsed.headers).toContain('Preço do produto')
+    expect(parsed.rows[0][1]).toBe('Sandália')
+  })
+
   it('devolve um erro claro para arquivo vazio', () => {
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([]), 'Vazia')

@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom'
 import { Layout } from '../components/layout/Layout'
+import { AnalysisPage } from '../pages/AnalysisPage'
 import { ComparePage } from '../pages/ComparePage'
 import { HomePage } from '../pages/HomePage'
 import { ImportPage } from '../pages/ImportPage'
@@ -16,6 +17,10 @@ export const router = createBrowserRouter([
       {
         path: '/',
         element: <HomePage />,
+      },
+      {
+        path: '/analise',
+        element: <AnalysisPage />,
       },
       {
         path: '/importar',

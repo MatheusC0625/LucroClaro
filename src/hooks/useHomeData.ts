@@ -51,6 +51,8 @@ export function useHomeData() {
     summary,
     goal: raw?.goal ?? DEFAULT_GOAL,
     hasOrders: raw ? raw.orders.length > 0 : null,
+    lastOrderDate:
+      raw?.orders.reduce((last, order) => (order.createdDate > last ? order.createdDate : last), '') ?? '',
     saveGoal,
   }
 }

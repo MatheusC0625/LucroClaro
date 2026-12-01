@@ -1,37 +1,30 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ColumnMapper } from '../components/import/ColumnMapper'
 import { FileDropzone } from '../components/import/FileDropzone'
 import { ImportPreview } from '../components/import/ImportPreview'
-import { cardClass, primaryButtonClass, secondaryButtonClass } from '../components/ui/styles'
+import { cardClass } from '../components/ui/styles'
+import { saveImportedOrders } from '../db/saveImportedOrders'
 import { useDataMode } from '../hooks/useDataMode'
-import { findUnregisteredProducts } from '../services/calculations/catalog'
+import { canImportAutomatically, type ImportNotice } from '../services/import/autoImport'
 import {
   missingRequiredFields,
   suggestMapping,
   type ColumnMapping,
   type ImportField,
 } from '../services/import/columns'
-import { normalizeOrders } from '../services/import/normalizeOrders'
+import { normalizeOrders, type NormalizeResult } from '../services/import/normalizeOrders'
 import { readSpreadsheetFile, type ParsedSheet } from '../services/import/readSpreadsheet'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 
-interface ImportOutcome {
-  added: number
-  updated: number
-  unregistered: number
-}
-
 export function ImportPage() {
-  const { isDemo, setMode, repos } = useDataMode()
-  const [fileName, setFileName] = useState<string | null>(null)
+  const { setMode } = useDataMode()
+  const navigate = useNavigate()
   const [sheet, setSheet] = useState<ParsedSheet | null>(null)
   const [mapping, setMapping] = useState<ColumnMapping>({})
   const [error, setError] = useState<string | null>(null)
-  const [reading, setReading] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [outcome, setOutcome] = useState<ImportOutcome | null>(null)
+  const [busy, setBusy] = useState(false)
 
   const missing = missingRequiredFields(mapping)
   const result = useMemo(
@@ -39,43 +32,53 @@ export function ImportPage() {
     [sheet, mapping, missing.length],
   )
 
-  function reset() {
-    setFileName(null)
-    setSheet(null)
-    setMapping({})
-    setError(null)
-    setOutcome(null)
+  async function save(imported: NormalizeResult) {
+    const saved = await saveImportedOrders(imported.orders)
+    const notice: ImportNotice = {
+      ...saved,
+      warnings: imported.warnings,
+      quantityAssumed: imported.quantityAssumed,
+    }
+    navigate('/analise', { state: notice })
+    setMode('real')
   }
 
   async function handleFile(file: File) {
-    reset()
+    setSheet(null)
+    setError(null)
     if (file.size > MAX_FILE_BYTES) {
       setError('O arquivo é grande demais. Exporte um período menor na Central do Vendedor.')
       return
     }
-    setReading(true)
+    setBusy(true)
     try {
       const parsed = await readSpreadsheetFile(file)
-      setFileName(file.name)
+      const suggested = suggestMapping(parsed.headers)
+      const imported =
+        missingRequiredFields(suggested).length === 0 ? normalizeOrders(parsed.rows, suggested) : null
+
+      if (imported && canImportAutomatically(suggested, imported)) {
+        await save(imported)
+        return
+      }
       setSheet(parsed)
-      setMapping(suggestMapping(parsed.headers))
+      setMapping(suggested)
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Não consegui ler este arquivo.')
     } finally {
-      setReading(false)
+      setBusy(false)
     }
   }
 
-  async function handleImport() {
+  async function handleManualImport() {
     if (!result) return
-    setSaving(true)
+    setBusy(true)
     try {
-      const saved = await repos.saveOrders(result.orders)
-      const [orders, products] = await Promise.all([repos.getOrders(), repos.getProducts()])
-      setOutcome({ ...saved, unregistered: findUnregisteredProducts(orders, products).length })
-      setSheet(null)
+      await save(result)
+    } catch {
+      setError('Não consegui guardar os pedidos neste navegador.')
     } finally {
-      setSaving(false)
+      setBusy(false)
     }
   }
 
@@ -89,93 +92,54 @@ export function ImportPage() {
   }
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Importar relatórios</h1>
+        <h1 className="text-2xl font-bold">Analisar a minha loja</h1>
         <p className="mt-2 max-w-prose text-slate-600">
-          Envie o relatório exportado da Central do Vendedor para o Lucro Claro ler as suas vendas.
-        </p>
-        <p className="mt-2">
-          <Link to="/como-importar" className="font-semibold text-emerald-800 underline">
-            Não sabe como baixar o relatório? Veja o passo a passo com imagens
-          </Link>
+          Solte aqui o relatório que você baixou da Shopee. A análise aparece na hora.
         </p>
       </div>
 
-      <p className="max-w-prose rounded-xl bg-emerald-50 p-4 text-sm text-emerald-950">
-        O arquivo é lido aqui no seu navegador e não é enviado para lugar nenhum. Só guardamos os pedidos e os valores.
-        Seu nome, os dados do banco e os usuários dos compradores não são lidos nem guardados.
-      </p>
+      <FileDropzone onFile={handleFile} disabled={busy} />
 
-      {isDemo ? (
-        <div className={cardClass}>
-          <h2 className="font-semibold">Você está na demonstração</h2>
-          <p className="mt-2 max-w-prose text-slate-700">
-            Para importar o seu relatório, troque para os seus dados. A demonstração continua disponível depois.
-          </p>
-          <button type="button" className={`${primaryButtonClass} mt-4`} onClick={() => setMode('real')}>
-            Usar meus dados
-          </button>
-        </div>
-      ) : outcome ? (
-        <div className={cardClass} role="status">
-          <h2 className="text-lg font-semibold">Importação concluída</h2>
-          <p className="mt-2 text-slate-700">
-            {outcome.added} {outcome.added === 1 ? 'pedido novo' : 'pedidos novos'}
-            {outcome.updated > 0 &&
-              ` e ${outcome.updated} ${outcome.updated === 1 ? 'pedido atualizado' : 'pedidos atualizados'} (já estavam guardados)`}
-            .
-          </p>
-          {outcome.unregistered > 0 && (
-            <p className="mt-3 rounded-lg bg-amber-50 p-3 text-amber-900">
-              {outcome.unregistered} {outcome.unregistered === 1 ? 'produto vendido está' : 'produtos vendidos estão'} sem
-              custo cadastrado. Informe o custo para o lucro ficar certo.{' '}
-              <Link to="/produtos" className="font-semibold underline">
-                Informar os custos
-              </Link>
-            </p>
-          )}
-          <div className="mt-4 flex flex-wrap gap-3">
-            <Link to="/" className={primaryButtonClass}>
-              Ver o início
-            </Link>
-            <button type="button" className={secondaryButtonClass} onClick={reset}>
-              Importar outro arquivo
-            </button>
-          </div>
-        </div>
-      ) : (
-        <>
-          <FileDropzone onFile={handleFile} disabled={reading} />
-
-          {reading && (
-            <p role="status" className="text-slate-600">
-              Lendo o arquivo...
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">
-              {error}
-            </p>
-          )}
-
-          {sheet && (
-            <>
-              <p className="text-sm text-slate-600">
-                Arquivo: <strong>{fileName}</strong> · aba "{sheet.sheetName}" · {sheet.rows.length} linhas de dados
-              </p>
-              <ColumnMapper headers={sheet.headers} mapping={mapping} onChange={changeMapping} />
-              {missing.length > 0 ? (
-                <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">
-                  Escolha as colunas marcadas como obrigatórias para continuar.
-                </p>
-              ) : (
-                result && <ImportPreview result={result} saving={saving} onImport={handleImport} />
-              )}
-            </>
-          )}
-        </>
+      {busy && (
+        <p role="status" className="text-slate-700">
+          Analisando o arquivo...
+        </p>
       )}
+      {error && (
+        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">
+          {error}
+        </p>
+      )}
+
+      {sheet ? (
+        <>
+          <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">
+            Não reconheci tudo neste arquivo. Se for o relatório "Minha Renda", baixe de novo e tente outra vez. Se for
+            outro relatório, aponte as colunas abaixo.
+          </p>
+          <ColumnMapper headers={sheet.headers} mapping={mapping} onChange={changeMapping} />
+          {result && <ImportPreview result={result} saving={busy} onImport={handleManualImport} />}
+        </>
+      ) : (
+        <div className={cardClass}>
+          <h2 className="font-semibold">Onde pego o arquivo?</h2>
+          <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 text-slate-700">
+            <li>Na Central do Vendedor: Finanças, depois Minha Renda.</li>
+            <li>Em Pedidos Completos, escolha o período e clique em Exportar.</li>
+            <li>Abra a lista ao lado de Exportar e clique em Baixar.</li>
+          </ol>
+          <Link to="/como-importar" className="mt-3 inline-block font-semibold text-emerald-800 underline">
+            Ver com imagens
+          </Link>
+        </div>
+      )}
+
+      <p className="text-sm text-slate-600">
+        O arquivo é lido aqui no seu navegador e não é enviado para lugar nenhum. Seu nome, os dados do banco e os
+        usuários dos compradores não são lidos nem guardados.
+      </p>
     </section>
   )
 }

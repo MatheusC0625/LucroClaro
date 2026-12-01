@@ -24,7 +24,8 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | Tela | O que responde |
 | --- | --- |
 | **Início** | Lucro de hoje, da semana e do mês, metas com barra de progresso e produtos campeões |
-| **Importar** | Lê o relatório `.xlsx` ou `.csv`, reconhece as colunas e deixa corrigir o mapeamento |
+| **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
+| **Análise** | Resultado do relatório na hora: o que a Shopee ficou, os custos de cada produto e o lucro |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
 | **Produtos e custos** | Custo de cada produto, custos extras por pedido e taxas da plataforma com data de vigência |
 | **Comparar** | Dois períodos quaisquer lado a lado, em frases, cartões e gráficos |

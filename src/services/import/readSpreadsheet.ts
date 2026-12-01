@@ -23,10 +23,30 @@ function sheetToRows(sheet: XLSX.WorkSheet): unknown[][] {
   return XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: '' })
 }
 
+function isBinarySpreadsheet(bytes: Uint8Array): boolean {
+  const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b
+  const isLegacyExcel = bytes[0] === 0xd0 && bytes[1] === 0xcf
+  return isZip || isLegacyExcel
+}
+
+function decodeText(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes)
+  }
+}
+
+function readWorkbook(buffer: ArrayBuffer): XLSX.WorkBook {
+  const bytes = new Uint8Array(buffer)
+  if (isBinarySpreadsheet(bytes)) return XLSX.read(buffer, { type: 'array', cellDates: true })
+  return XLSX.read(decodeText(bytes), { type: 'string', raw: true })
+}
+
 export function parseWorkbookBuffer(buffer: ArrayBuffer): ParsedSheet {
   let workbook: XLSX.WorkBook
   try {
-    workbook = XLSX.read(buffer, { type: 'array', cellDates: true, codepage: 65001 })
+    workbook = readWorkbook(buffer)
   } catch {
     throw new Error('Não consegui abrir este arquivo. Use um .xlsx ou .csv exportado da Central do Vendedor.')
   }
