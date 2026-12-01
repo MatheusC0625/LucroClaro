@@ -13,7 +13,7 @@ export function ProductsPage() {
 
   return (
     <section>
-      <PageHeader eyebrow="Sua loja" title="Produtos e custos">
+      <PageHeader title="Produtos e custos">
         Quanto mais certos estes números, mais verdadeiro é o seu lucro.
       </PageHeader>
 

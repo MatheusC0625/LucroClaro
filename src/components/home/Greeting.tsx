@@ -5,7 +5,6 @@ import {
   focusClass,
   inputClass,
   labelClass,
-  linkClass,
   pageTitleClass,
   primaryButtonClass,
   secondaryButtonClass,
@@ -36,6 +35,7 @@ export function Greeting() {
   const [now] = useState(() => new Date())
   const { dayPart, text } = describeGreeting(now, name)
   const isDark = dayPart === 'night' || dayPart === 'dawn'
+  const editLabel = name === '' ? 'Colocar o meu nome' : 'Mudar o nome'
 
   function save(event: FormEvent) {
     event.preventDefault()
@@ -50,22 +50,17 @@ export function Greeting() {
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Icon name={isDark ? 'moon' : 'sun'} className="h-7 w-7 text-brand-700" />
         <h1 className={`min-w-0 break-words ${pageTitleClass}`}>{text}</h1>
-        {draft === null &&
-          (name === '' ? (
-            <button type="button" className={`text-sm ${linkClass} ${focusClass}`} onClick={() => setDraft('')}>
-              Como podemos te chamar?
-            </button>
-          ) : (
-            <button
-              type="button"
-              aria-label="Mudar o nome"
-              title="Mudar o nome"
-              onClick={() => setDraft(name)}
-              className={`flex h-8 w-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 ${focusClass}`}
-            >
-              <Icon name="pencil" />
-            </button>
-          ))}
+        {draft === null && (
+          <button
+            type="button"
+            aria-label={editLabel}
+            title={editLabel}
+            onClick={() => setDraft(name)}
+            className={`flex h-8 w-8 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 ${focusClass}`}
+          >
+            <Icon name="pencil" />
+          </button>
+        )}
       </div>
 
       {draft !== null && (

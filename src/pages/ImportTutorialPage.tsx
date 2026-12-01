@@ -6,7 +6,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 export function ImportTutorialPage() {
   return (
     <section className="flex max-w-3xl flex-col gap-8">
-      <PageHeader eyebrow="Ajuda" title="Como importar as vendas da sua loja">
+      <PageHeader title="Como importar as vendas da sua loja">
         São duas partes: baixar o relatório na Shopee e enviar o arquivo aqui. Nas imagens do Lucro Claro, o relatório é um exemplo com dados inventados.
       </PageHeader>
 

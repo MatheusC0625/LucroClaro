@@ -7,7 +7,6 @@ import { Greeting } from '../components/home/Greeting'
 import { MeiBlock } from '../components/home/MeiBlock'
 import { MoneySplit } from '../components/home/MoneySplit'
 import { MonthlyChart } from '../components/home/MonthlyChart'
-import { OnThisPage } from '../components/home/OnThisPage'
 import { PeriodCard } from '../components/home/PeriodCard'
 import { StatBlock, UsageBar } from '../components/home/StatBlock'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
@@ -15,7 +14,6 @@ import { AnimatedMoney } from '../components/ui/AnimatedMoney'
 import { ChangeBadge } from '../components/ui/ChangeBadge'
 import {
   cardClass,
-  leadClass,
   linkClass,
   primaryButtonClass,
   secondaryButtonClass,
@@ -108,27 +106,22 @@ export function HomePage() {
     base === undefined ? null : calculateDifference(current, base).percent
 
   return (
-    <div className="xl:flex xl:gap-10">
-    <section className="flex min-w-0 flex-1 flex-col gap-10">
-      <header>
-        <p className="mb-1 text-sm text-slate-600">Visão geral</p>
+    <section className="flex flex-col gap-10">
+      <div>
         <Greeting />
-        <p className={`mt-4 ${leadClass}`}>
-          Veja como foi {formatMonth(selected)}: quanto você vendeu, quanto sobrou e para onde foi o dinheiro.
-        </p>
-        {warning && <p className="mt-2 text-sm text-slate-600">{warning}</p>}
         {notice && (
           <p role="status" className="mt-2 text-sm font-medium text-brand-700">
             Arquivo importado: {notice.added} {notice.added === 1 ? 'pedido novo' : 'pedidos novos'}
             {notice.updated > 0 && ` e ${notice.updated} que já estavam guardados`}.
           </p>
         )}
-      </header>
+      </div>
 
-      <section id="resumo" aria-labelledby="inicio-resumo" className="scroll-mt-20">
+      <section aria-labelledby="inicio-resumo">
         <h2 id="inicio-resumo" className={sectionTitleClass}>
           Resumo de {formatMonth(selected)}
         </h2>
+        {warning && <p className="mt-1 text-sm text-slate-600">{warning}</p>}
         <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
         <StatBlock
           title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'}
@@ -192,7 +185,7 @@ export function HomePage() {
       </section>
 
       {unregistered.length > 0 && (
-        <section id="custos" aria-labelledby="inicio-custos" className="scroll-mt-20">
+        <section aria-labelledby="inicio-custos">
           <h2 id="inicio-custos" className={sectionTitleClass}>
             Quanto você pagou em cada produto?
           </h2>
@@ -211,7 +204,7 @@ export function HomePage() {
       <MonthlyChart series={series} selected={selected} onSelect={setChosen} />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-8">
-        <section id="produtos" aria-labelledby="inicio-produtos" className="flex scroll-mt-20 flex-col gap-3">
+        <section aria-labelledby="inicio-produtos" className="flex flex-col gap-3">
           <h2 id="inicio-produtos" className={sectionTitleClass}>
             Produtos do mês
           </h2>
@@ -225,7 +218,7 @@ export function HomePage() {
           />
         </section>
 
-        <div id="metas" className="flex scroll-mt-20 flex-col gap-4">
+        <div className="flex flex-col gap-4">
           <ChampionsCard champions={findChampions(report.products)} />
 
           {summary.week.orderCount > 0 && (
@@ -260,18 +253,5 @@ export function HomePage() {
         </ul>
       )}
     </section>
-
-    <aside className="hidden w-44 shrink-0 xl:block">
-      <OnThisPage
-        items={[
-          { id: 'resumo', label: 'Resumo do mês' },
-          ...(unregistered.length > 0 ? [{ id: 'custos', label: 'Valor de compra' }] : []),
-          { id: 'mes-a-mes', label: 'Mês a mês' },
-          { id: 'produtos', label: 'Produtos do mês' },
-          { id: 'metas', label: 'Campeões e metas' },
-        ]}
-      />
-    </aside>
-    </div>
   )
 }

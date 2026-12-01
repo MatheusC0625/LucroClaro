@@ -94,7 +94,7 @@ export function ImportPage() {
 
   return (
     <section className="flex max-w-3xl flex-col gap-6">
-      <PageHeader eyebrow="Sua loja" title="Analisar a minha loja">
+      <PageHeader title="Analisar a minha loja">
         Solte aqui o relatório que você baixou da Shopee. O resultado aparece na hora.
       </PageHeader>
 

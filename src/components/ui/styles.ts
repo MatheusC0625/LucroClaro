@@ -13,7 +13,7 @@ export const cardClass = 'rounded-lg border border-slate-200 bg-card p-4 md:p-5'
 
 export const pageTitleClass = 'text-3xl font-normal tracking-tight md:text-4xl'
 
-export const leadClass = 'max-w-prose text-lg leading-relaxed text-slate-700'
+export const leadClass = 'max-w-prose text-slate-600'
 
 export const sectionTitleClass = 'text-2xl font-normal tracking-tight'
 

@@ -1,31 +1,22 @@
-export interface NavGroup {
-  title: string
-  items: { path: string; label: string }[]
+import type { IconName } from '../components/ui/Icon'
+
+export interface NavItem {
+  path: string
+  label: string
+  icon: IconName
 }
 
-export const navGroups: NavGroup[] = [
-  {
-    title: 'Visão geral',
-    items: [
-      { path: '/', label: 'Início' },
-      { path: '/comparar', label: 'Comparar meses' },
-      { path: '/lucro-por-produto', label: 'Lucro por produto' },
-    ],
-  },
-  {
-    title: 'Sua loja',
-    items: [
-      { path: '/importar', label: 'Importar' },
-      { path: '/produtos', label: 'Produtos e custos' },
-      { path: '/mei', label: 'Controle MEI' },
-    ],
-  },
-  {
-    title: 'Ajuda',
-    items: [
-      { path: '/como-importar', label: 'Exportar na Shopee' },
-      { path: '/produtos?aba=extras', label: 'Custos extras' },
-      { path: '/produtos?aba=taxas', label: 'Taxas da Shopee' },
-    ],
-  },
+export const navItems: NavItem[] = [
+  { path: '/', label: 'Início', icon: 'home' },
+  { path: '/importar', label: 'Importar', icon: 'upload' },
+  { path: '/produtos', label: 'Produtos e custos', icon: 'box' },
+  { path: '/comparar', label: 'Comparar meses', icon: 'compare' },
+  { path: '/lucro-por-produto', label: 'Lucro por produto', icon: 'list' },
+  { path: '/mei', label: 'Controle MEI', icon: 'shield' },
+]
+
+export const shortcuts: NavItem[] = [
+  { path: '/como-importar', label: 'Exportar na Shopee', icon: 'link' },
+  { path: '/produtos?aba=extras', label: 'Custos extras', icon: 'link' },
+  { path: '/produtos?aba=taxas', label: 'Taxas da Shopee', icon: 'link' },
 ]

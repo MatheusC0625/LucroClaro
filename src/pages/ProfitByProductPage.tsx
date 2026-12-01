@@ -48,7 +48,7 @@ export function ProfitByProductPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader eyebrow="Visão geral" title="Lucro por produto">
+      <PageHeader title="Lucro por produto">
         Descubra quais produtos deixam dinheiro no seu bolso e quais estão dando prejuízo.
       </PageHeader>
 

@@ -40,7 +40,7 @@ export function MeiBlock() {
       />
       {summary.projection && (
         <UsageBar
-          label="Previsão do ano"
+          label="Previsão"
           value={formatCurrency(summary.projection.projectedYearTotal)}
           total={limit}
           ratio={summary.projection.projectedYearTotal / summary.limit}

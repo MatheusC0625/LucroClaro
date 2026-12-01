@@ -73,7 +73,7 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
   const hasLoss = series.some((point) => point.profit !== null && point.profit < 0)
 
   return (
-    <section id="mes-a-mes" className="scroll-mt-20" aria-labelledby="grafico-meses">
+    <section aria-labelledby="grafico-meses">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="grafico-meses" className={sectionTitleClass}>

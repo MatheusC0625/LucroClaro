@@ -1,6 +1,5 @@
 import type { ProfitSummary } from '../../services/calculations/profit'
 import { formatCurrency } from '../../services/format/currency'
-import { formatPercent } from '../../services/format/percent'
 
 interface Segment {
   label: string
@@ -42,13 +41,10 @@ export function MoneySplit({ summary }: { summary: ProfitSummary }) {
       </div>
       <dl className="mt-3 flex flex-col gap-1.5 text-sm">
         {segments.filter((segment) => segment.amount !== 0).map((segment) => (
-          <div key={segment.label} className="flex flex-wrap items-center gap-x-2">
+          <div key={segment.label} className="flex items-center gap-2">
             <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ background: segment.color }} />
             <dt className="font-medium">{segment.amount < 0 ? 'Prejuízo' : segment.label}</dt>
-            <dd className="text-slate-600">
-              {formatCurrency(Math.abs(segment.amount))}
-              {summary.revenue > 0 && ` (${formatPercent(Math.abs(segment.amount) / summary.revenue)})`}
-            </dd>
+            <dd className="ml-auto whitespace-nowrap pl-2 text-slate-600">{formatCurrency(Math.abs(segment.amount))}</dd>
           </div>
         ))}
       </dl>

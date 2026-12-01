@@ -51,7 +51,7 @@ export function ComparePage() {
 
   return (
     <section className="flex flex-col gap-5">
-      <PageHeader eyebrow="Visão geral" title="Comparar meses">
+      <PageHeader title="Comparar meses">
         Escolha dois meses e veja um ao lado do outro.
       </PageHeader>
 

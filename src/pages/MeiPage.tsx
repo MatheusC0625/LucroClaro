@@ -28,7 +28,7 @@ export function MeiPage() {
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader eyebrow="Sua loja" title="Controle MEI">
+      <PageHeader title="Controle MEI">
         Acompanhe quanto você já faturou no ano em relação ao limite do MEI e não esqueça do DAS.
       </PageHeader>
 
