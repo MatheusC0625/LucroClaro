@@ -25,8 +25,7 @@ export function Layout() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-surface">
         <div className="flex h-14 items-center gap-2 px-4 md:px-6">
           <Link to="/" className={`mr-auto flex min-w-0 items-center gap-2 rounded-md ${focusClass}`}>
-            <img src="/logo.png" alt="" width="36" height="36" className="h-9 w-9 shrink-0" />
-            <span className="truncate text-base font-semibold">Lucro Claro</span>
+            <img src="/logo.png" alt="Lucro Claro" width="36" height="36" className="h-9 w-9 shrink-0" />
             <span className="hidden rounded-full border border-slate-200 px-2 py-0.5 text-xs text-slate-600 sm:inline">
               {isDemo ? 'Demonstração' : 'Minha loja'}
             </span>

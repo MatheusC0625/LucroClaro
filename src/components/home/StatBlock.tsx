@@ -11,7 +11,7 @@ export function StatBlock({ title, icon, children }: StatBlockProps) {
   return (
     <section
       aria-label={title}
-      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-card"
+      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-card transition duration-300 ease-out hover:border-slate-300 hover:shadow-xl motion-safe:hover:-translate-y-1"
     >
       <div className="flex min-h-12 items-center gap-2 border-b border-slate-200 px-4">
         <Icon name={icon} className="h-4 w-4 text-slate-600" />
