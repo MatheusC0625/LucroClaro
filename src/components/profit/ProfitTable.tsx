@@ -29,9 +29,14 @@ export function ProfitTable({ products, registeredSkus }: ProfitTableProps) {
           {products.map((product) => {
             const loss = product.profit < 0
             return (
-              <tr key={product.sku} className={`border-b border-slate-100 last:border-0 ${loss ? 'bg-red-50' : ''}`}>
+              <tr key={product.key} className={`border-b border-slate-100 last:border-0 ${loss ? 'bg-red-50' : ''}`}>
                 <th scope="row" className="px-3 py-3 text-left font-medium">
                   {product.name}
+                  {product.versionName && (
+                    <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800">
+                      {product.versionName}
+                    </span>
+                  )}
                   {loss && (
                     <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800">
                       Prejuízo

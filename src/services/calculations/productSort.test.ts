@@ -3,6 +3,7 @@ import { findLosers, sortProducts } from './productSort'
 import type { ProductSummary } from './ranking'
 
 const product = (name: string, unitsSold: number, revenue: number, profit: number, margin: number | null): ProductSummary => ({
+  key: name,
   sku: name,
   name,
   unitsSold,

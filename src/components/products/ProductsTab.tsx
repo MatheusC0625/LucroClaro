@@ -1,19 +1,21 @@
 import { useState, type FormEvent } from 'react'
 import type { UnregisteredProduct } from '../../services/calculations/catalog'
 import { parseCurrencyInput } from '../../services/format/currency'
+import type { Order } from '../../types/order'
 import type { Product } from '../../types/product'
-import { MoneyInput, NameInput } from '../ui/fields'
 import {
   cardClass,
   inputClass,
   labelClass,
   primaryButtonClass,
 } from '../ui/styles'
+import { ProductItem } from './ProductItem'
 import { UnregisteredRow } from './UnregisteredRow'
 
 interface ProductsTabProps {
   products: Product[]
   unregistered: UnregisteredProduct[]
+  orders: Order[]
   onSave: (product: Product) => void
 }
 
@@ -92,7 +94,7 @@ function AddProductForm({
   )
 }
 
-export function ProductsTab({ products, unregistered, onSave }: ProductsTabProps) {
+export function ProductsTab({ products, unregistered, orders, onSave }: ProductsTabProps) {
   return (
     <div className="flex flex-col gap-6">
       <p className="max-w-prose text-slate-700">
@@ -126,28 +128,7 @@ export function ProductsTab({ products, unregistered, onSave }: ProductsTabProps
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {products.map((product) => (
-              <li
-                key={product.sku}
-                className={`${cardClass} flex flex-col gap-3 md:flex-row md:items-end`}
-              >
-                <div className="min-w-0 flex-1">
-                  <NameInput
-                    id={`nome-${product.sku}`}
-                    label="Nome do produto"
-                    value={product.name}
-                    onCommit={(name) => onSave({ ...product, name })}
-                  />
-                  <p className="mt-1 text-sm text-slate-600">Código {product.sku}</p>
-                </div>
-                <div className="md:w-48">
-                  <MoneyInput
-                    id={`custo-${product.sku}`}
-                    label="Custo de 1 unidade"
-                    value={product.unitCost}
-                    onCommit={(unitCost) => onSave({ ...product, unitCost })}
-                  />
-                </div>
-              </li>
+              <ProductItem key={product.sku} product={product} orders={orders} onSave={onSave} />
             ))}
           </ul>
         )}

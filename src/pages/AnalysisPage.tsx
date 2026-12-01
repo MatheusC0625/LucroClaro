@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ProductResults } from '../components/analysis/ProductResults'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
@@ -26,6 +27,7 @@ function MoneyLine({ label, value, total }: { label: string; value: string; tota
 export function AnalysisPage() {
   const notice = useLocation().state as ImportNotice | null
   const { data, saveProduct } = useAnalysis()
+  const [openSku, setOpenSku] = useState<string | null>(null)
 
   if (!data) return <p className="text-slate-600">Carregando...</p>
 
@@ -44,7 +46,6 @@ export function AnalysisPage() {
   const summary = summarizeProfit(data.orders, data.context)
   const products = sortProducts(summarizeByProduct(data.orders, data.context), 'profit')
   const unregistered = findUnregisteredProducts(data.orders, data.context.products)
-  const registeredSkus = new Set(data.context.products.map((product) => product.sku))
   const dates = data.orders.map((order) => order.createdDate).sort()
 
   const shopeeKept = summary.platformFees + summary.shippingCost
@@ -80,7 +81,10 @@ export function AnalysisPage() {
           <h2 id="analise-custos" className="text-lg font-semibold">
             Quanto custa cada produto?
           </h2>
-          <p className="mt-1 text-sm text-slate-700">Você só precisa informar uma vez.</p>
+          <p className="mt-1 text-sm text-slate-700">
+            Você só precisa informar uma vez. Se o produto tem versões com preços diferentes, use "Tem versões
+            diferentes?" na lista mais abaixo.
+          </p>
           <ul className="mt-3 flex flex-col gap-3">
             {unregistered.map((item) => (
               <UnregisteredRow key={item.sku} item={item} onSave={saveProduct} />
@@ -114,7 +118,14 @@ export function AnalysisPage() {
         <h2 id="analise-produtos" className="text-lg font-semibold">
           Produto por produto
         </h2>
-        <ProductResults products={products} registeredSkus={registeredSkus} />
+        <ProductResults
+          products={products}
+          registeredProducts={data.context.products}
+          orders={data.orders}
+          openSku={openSku}
+          onToggle={setOpenSku}
+          onSave={saveProduct}
+        />
       </section>
 
       {(notice?.quantityAssumed || (notice?.warnings.length ?? 0) > 0) && (

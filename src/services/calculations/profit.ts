@@ -5,6 +5,7 @@ import type { ISODate } from '../../types/period'
 import type { Product } from '../../types/product'
 import { allocateProportionally } from './allocate'
 import { calculateMargin } from './margin'
+import { getUnitPrice, pickVersion } from './versions'
 
 export interface CostContext {
   products: Product[]
@@ -18,6 +19,8 @@ export type CalculationMode = 'real' | 'estimated'
 export interface ItemProfit {
   sku: string
   name: string
+  versionId?: string
+  versionName?: string
   quantity: number
   revenue: Cents
   platformFees: Cents
@@ -71,7 +74,7 @@ export function pickFeeSettings(
 
 
 export function calculateOrderProfit(order: Order, context: CostContext): OrderProfit {
-  const costBySku = new Map(context.products.map((p) => [p.sku, p.unitCost]))
+  const productBySku = new Map(context.products.map((p) => [p.sku, p]))
   const extraCostPerOrder = context.extraCosts
     .filter((cost) => cost.active)
     .reduce((sum, cost) => sum + cost.amount, 0)
@@ -89,7 +92,9 @@ export function calculateOrderProfit(order: Order, context: CostContext): OrderP
   const unknownCostSkus: string[] = []
 
   const items: ItemProfit[] = order.items.map((item, index) => {
-    const unitCost = costBySku.get(item.sku)
+    const product = productBySku.get(item.sku)
+    const version = pickVersion(product?.versions, getUnitPrice(item))
+    const unitCost = version?.unitCost ?? product?.unitCost
     if (unitCost === undefined) unknownCostSkus.push(item.sku)
 
     const platformFees = isReal
@@ -105,6 +110,8 @@ export function calculateOrderProfit(order: Order, context: CostContext): OrderP
     return {
       sku: item.sku,
       name: item.name,
+      versionId: version?.id,
+      versionName: version?.name,
       quantity: item.quantity,
       revenue: item.total,
       platformFees,

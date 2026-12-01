@@ -33,6 +33,7 @@ export function ProductsPage() {
                 <ProductsTab
                   products={data.products}
                   unregistered={data.unregistered}
+                  orders={data.orders}
                   onSave={saveProduct}
                 />
               ),

@@ -4,8 +4,10 @@ import { calculateMargin } from './margin'
 import { calculateOrderProfit, type CostContext } from './profit'
 
 export interface ProductSummary {
+  key: string
   sku: string
   name: string
+  versionName?: string
   unitsSold: number
   revenue: Cents
   platformFees: Cents
@@ -25,13 +27,16 @@ export function summarizeByProduct(
   orders: Order[],
   context: CostContext,
 ): ProductSummary[] {
-  const bySku = new Map<string, ProductSummary>()
+  const byKey = new Map<string, ProductSummary>()
 
   for (const order of orders) {
     if (order.status !== 'completed') continue
     for (const item of calculateOrderProfit(order, context).items) {
-      const current = bySku.get(item.sku) ?? {
+      const key = item.versionId ? `${item.sku}|${item.versionId}` : item.sku
+      const current = byKey.get(key) ?? {
+        key,
         sku: item.sku,
+        versionName: item.versionName,
         name: item.name,
         unitsSold: 0,
         revenue: 0,
@@ -50,11 +55,11 @@ export function summarizeByProduct(
       current.extraCosts += item.extraCosts
       current.shippingCost += item.shippingCost
       current.profit += item.profit
-      bySku.set(item.sku, current)
+      byKey.set(key, current)
     }
   }
 
-  return [...bySku.values()].map((summary) => ({
+  return [...byKey.values()].map((summary) => ({
     ...summary,
     margin: calculateMargin(summary.profit, summary.revenue),
   }))

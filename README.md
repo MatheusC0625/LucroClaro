@@ -27,7 +27,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
 | **Análise** | Resultado do relatório na hora: o que a Shopee ficou, os custos de cada produto e o lucro |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
-| **Produtos e custos** | Custo de cada produto, custos extras por pedido e taxas da plataforma com data de vigência |
+| **Produtos e custos** | Custo de cada produto e de cada versão (por exemplo, com e sem botons), custos extras por pedido e taxas com data de vigência |
 | **Comparar** | Dois períodos quaisquer lado a lado, em frases, cartões e gráficos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
@@ -120,6 +120,7 @@ src/
 
 - O relatório "Minha Renda" **não informa a quantidade** vendida. O importador conta 1 unidade por produto e avisa na tela. O relatório de Pedidos resolve isso.
 - Os limites e as regras do MEI mostrados no app são uma ajuda de acompanhamento e não substituem um contador. Confirme no Portal do Empreendedor.
+- O relatório não informa a versão vendida (cor, tamanho, acessório). Cada venda vai para a versão cadastrada com o preço de venda mais próximo, então uma promoção grande pode classificar uma venda na versão errada.
 - Os dados ficam em um único navegador: trocar de computador exige importar de novo.
 
 ## Próximos passos

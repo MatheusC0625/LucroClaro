@@ -5,6 +5,7 @@ import {
   type UnregisteredProduct,
 } from '../services/calculations/catalog'
 import type { ExtraCost, FeeSettings } from '../types/cost'
+import type { Order } from '../types/order'
 import type { Product } from '../types/product'
 import { useDataMode } from './useDataMode'
 
@@ -13,6 +14,7 @@ export interface CostSettingsData {
   extraCosts: ExtraCost[]
   feeSettings: FeeSettings[]
   unregistered: UnregisteredProduct[]
+  orders: Order[]
 }
 
 async function loadCostSettings(repos: Repositories): Promise<CostSettingsData> {
@@ -30,6 +32,7 @@ async function loadCostSettings(repos: Repositories): Promise<CostSettingsData> 
       b.effectiveFrom.localeCompare(a.effectiveFrom),
     ),
     unregistered: findUnregisteredProducts(orders, products),
+    orders,
   }
 }
 

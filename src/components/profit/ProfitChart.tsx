@@ -16,13 +16,18 @@ import { cardClass } from '../ui/styles'
 const GAIN_COLOR = '#047857'
 const LOSS_COLOR = '#b91c1c'
 
-const shorten = (name: string) => (name.length > 26 ? `${name.slice(0, 25)}…` : name)
+const shorten = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit - 1)}…` : text)
+const chartLabel = (product: ProductSummary) =>
+  product.versionName
+    ? `${shorten(product.name, 14)} · ${shorten(product.versionName, 14)}`
+    : shorten(product.name, 26)
 const formatAxis = (value: number) =>
   new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
 
 export function ProfitChart({ products }: { products: ProductSummary[] }) {
   const data = products.map((product) => ({
-    name: shorten(product.name),
+    key: product.key,
+    name: chartLabel(product),
     lucro: product.profit / 100,
   }))
 
@@ -45,7 +50,7 @@ export function ProfitChart({ products }: { products: ProductSummary[] }) {
             <ReferenceLine x={0} stroke="#475569" />
             <Bar dataKey="lucro" name="Lucro">
               {data.map((row) => (
-                <Cell key={row.name} fill={row.lucro < 0 ? LOSS_COLOR : GAIN_COLOR} />
+                <Cell key={row.key} fill={row.lucro < 0 ? LOSS_COLOR : GAIN_COLOR} />
               ))}
             </Bar>
           </BarChart>
