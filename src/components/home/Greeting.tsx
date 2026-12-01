@@ -33,8 +33,7 @@ export function Greeting() {
   const [name, setName] = useState(readName)
   const [draft, setDraft] = useState<string | null>(null)
   const [now] = useState(() => new Date())
-  const { dayPart, text } = describeGreeting(now, name)
-  const isDark = dayPart === 'night' || dayPart === 'dawn'
+  const { text } = describeGreeting(now, name)
   const editLabel = name === '' ? 'Colocar o meu nome' : 'Mudar o nome'
 
   function save(event: FormEvent) {
@@ -48,7 +47,6 @@ export function Greeting() {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <Icon name={isDark ? 'moon' : 'sun'} className="h-7 w-7 text-brand-700" />
         <h1 className={`min-w-0 break-words ${pageTitleClass}`}>{text}</h1>
         {draft === null && (
           <button
