@@ -17,14 +17,9 @@ export function describeGoalStatus(progress: GoalProgress): string {
 }
 
 export function describeMonthlyPace(pace: GoalPace): string {
-  const goal = `${formatPercent(Math.floor(pace.expectedRatio * 100) / 100)} (${formatCurrency(pace.expected)})`
+  const percent = formatPercent(Math.floor(pace.expectedRatio * 100) / 100)
 
-  switch (pace.status) {
-    case 'on-track':
-      return `No ritmo certo: o esperado até hoje era ${goal}.`
-    case 'within-today':
-      return `No ritmo certo: até o fim de hoje, o ideal é chegar a ${goal}.`
-    case 'behind':
-      return `Abaixo do ritmo: o esperado até hoje era ${goal}.`
-  }
+  return pace.status === 'on-track'
+    ? `No ritmo certo: você já passou dos ${percent} esperados para hoje.`
+    : `Um pouco abaixo do ritmo: o ideal até hoje é ${percent} (${formatCurrency(pace.expected)}).`
 }

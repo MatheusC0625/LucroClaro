@@ -10,17 +10,14 @@ describe('calculateMonthlyPace', () => {
     expect(pace(0, '2026-12-10')).toMatchObject({ expected: 100000, expectedRatio: 10 / 31 })
   })
 
-  it('está no ritmo quando já alcançou o esperado', () => {
+  it('está no ritmo quando alcança ou passa o esperado para hoje', () => {
     expect(pace(100000, '2026-12-10').status).toBe('on-track')
+    expect(pace(150000, '2026-12-10').status).toBe('on-track')
   })
 
-  it('não cobra o dia de hoje antes de ele acabar', () => {
-    expect(pace(90000, '2026-12-10').status).toBe('within-today')
-    expect(pace(0, '2026-12-01').status).toBe('within-today')
-  })
-
-  it('avisa quando está abaixo do ritmo', () => {
-    expect(pace(89999, '2026-12-10').status).toBe('behind')
+  it('fica abaixo do ritmo se ainda não chegou ao esperado para hoje', () => {
+    expect(pace(99999, '2026-12-10').status).toBe('behind')
+    expect(pace(0, '2026-12-01').status).toBe('behind')
   })
 })
 

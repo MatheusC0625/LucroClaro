@@ -36,21 +36,17 @@ export function pickGoalMetric(summary: ProfitSummary, metric: GoalMetric): Cent
 export interface GoalPace {
   expected: Cents
   expectedRatio: number
-  status: 'on-track' | 'within-today' | 'behind'
+  status: 'on-track' | 'behind'
 }
 
 export function calculateMonthlyPace(progress: GoalProgress, today: ISODate): GoalPace {
   const day = Number(today.slice(8, 10))
   const days = Number(lastDayOfMonth(today).slice(8, 10))
-  const expectedBy = (count: number) => Math.round((progress.target * count) / days)
-  const expected = expectedBy(day)
+  const expected = Math.round((progress.target * day) / days)
 
-  const status =
-    progress.achieved >= expected
-      ? 'on-track'
-      : progress.achieved >= expectedBy(day - 1)
-        ? 'within-today'
-        : 'behind'
-
-  return { expected, expectedRatio: day / days, status }
+  return {
+    expected,
+    expectedRatio: day / days,
+    status: progress.achieved >= expected ? 'on-track' : 'behind',
+  }
 }

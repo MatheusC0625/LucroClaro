@@ -33,7 +33,7 @@ export function ProgressBar({ ratio, label, tone = 'ok', marker }: ProgressBarPr
       {marker !== undefined && (
         <span
           aria-hidden="true"
-          className="absolute -top-1 h-3.5 w-0.5 -translate-x-1/2 rounded-full bg-slate-900"
+          className="absolute -top-1.5 h-4.5 w-1 -translate-x-1/2 rounded-full bg-slate-900 ring-2 ring-card"
           style={{ left: `${Math.min(Math.max(marker, 0), 1) * 100}%` }}
         />
       )}

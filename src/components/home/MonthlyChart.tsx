@@ -8,6 +8,7 @@ import { inputClass, labelClass, sectionTitleClass } from '../ui/styles'
 const SALES_COLOR = 'var(--chart-sales)'
 const PROFIT_COLOR = 'var(--chart-main)'
 const LOSS_COLOR = 'var(--chart-loss)'
+const PARTIAL_MIN_HEIGHT = 14
 
 const formatAxis = (value: number) =>
   `R$\u00a0${new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}`
@@ -105,7 +106,9 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
     gain: point.profit === null ? undefined : point.profit / 100,
     partial: point.month === currentMonth,
   }))
-  const partialLabel = data.find((row) => row.partial)?.label
+  const partialRow = data.find((row) => row.partial)
+  const partialLabel = partialRow?.label
+  const minHeight = (value: unknown, index: number) => (data[index]?.partial && value ? PARTIAL_MIN_HEIGHT : 0)
   const hasLoss = series.some((point) => point.profit !== null && point.profit < 0)
 
   return (
@@ -119,10 +122,10 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
             <LegendItem color={SALES_COLOR} label="Vendas" />
             <LegendItem color={PROFIT_COLOR} label="Lucro" />
             {hasLoss && <LegendItem color={LOSS_COLOR} label="Prejuízo" />}
-            {partialLabel && (
+            {partialRow && (
               <span className="flex items-center gap-2">
                 <span aria-hidden="true" className="h-3 w-3 rounded-sm border border-dashed border-slate-700" />
-                Mês parcial (ainda em andamento)
+                Mês parcial: {formatCurrency(partialRow.revenue)} em vendas até agora
               </span>
             )}
           </div>
@@ -182,12 +185,12 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
                 <ChartTooltip row={active ? (payload?.[0]?.payload as ChartRow | undefined) : undefined} />
               )}
             />
-            <Bar dataKey="sales" fill={SALES_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]}>
+            <Bar dataKey="sales" fill={SALES_COLOR} maxBarSize={24} minPointSize={minHeight} radius={[4, 4, 0, 0]}>
               {data.map((row) => (
                 <Cell key={row.month} {...barStyle(row, SALES_COLOR, selected)} />
               ))}
             </Bar>
-            <Bar dataKey="gain" fill={PROFIT_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]}>
+            <Bar dataKey="gain" fill={PROFIT_COLOR} maxBarSize={24} minPointSize={minHeight} radius={[4, 4, 0, 0]}>
               {data.map((row) => (
                 <Cell
                   key={row.month}
