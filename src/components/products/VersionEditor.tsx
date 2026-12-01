@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
+import type { CostContext } from '../../services/calculations/profit'
 import { countSalesByVersion, findSoldPrices, type VersionSales } from '../../services/calculations/versions'
 import { formatCurrency, parseCurrencyInput } from '../../services/format/currency'
 import { formatCentsAsInput } from '../../services/format/input'
 import type { Order } from '../../types/order'
 import type { Product, ProductVersion } from '../../types/product'
 import { MoneyInput, NameInput } from '../ui/fields'
+import { UnitEstimateText } from './UnitEstimateText'
 import { dangerButtonClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../ui/styles'
 
 interface VersionEditorProps {
@@ -12,6 +14,7 @@ interface VersionEditorProps {
   name: string
   product?: Product
   orders: Order[]
+  context: CostContext
   onSave: (product: Product) => void
 }
 
@@ -23,7 +26,7 @@ function describeSales(sales: VersionSales | undefined): string {
     : `${units}, de ${formatCurrency(sales.lowestPrice)} a ${formatCurrency(sales.highestPrice)}.`
 }
 
-export function VersionEditor({ sku, name, product, orders, onSave }: VersionEditorProps) {
+export function VersionEditor({ sku, name, product, orders, context, onSave }: VersionEditorProps) {
   const [versionName, setVersionName] = useState('')
   const [salePrice, setSalePrice] = useState('')
   const [unitCost, setUnitCost] = useState('')
@@ -50,9 +53,9 @@ export function VersionEditor({ sku, name, product, orders, onSave }: VersionEdi
     if (!versionName.trim()) {
       setError('Dê um nome à versão, como "Com botons".')
     } else if (price === null || price === 0) {
-      setError('Digite o preço de venda, como 51,72.')
+      setError('Digite o valor de venda, como 51,72.')
     } else if (cost === null) {
-      setError('Digite o custo, como 12,50.')
+      setError('Digite o valor de compra, como 12,50.')
     } else {
       const version = { id: crypto.randomUUID(), name: versionName.trim(), salePrice: price, unitCost: cost }
       onSave({ ...base, unitCost: product ? base.unitCost : cost, versions: [...versions, version] })
@@ -103,13 +106,13 @@ export function VersionEditor({ sku, name, product, orders, onSave }: VersionEdi
                 </div>
                 <MoneyInput
                   id={`versao-preco-${version.id}`}
-                  label="Preço de venda"
+                  label="Valor de venda"
                   value={version.salePrice}
                   onCommit={(next) => change(version.id, { salePrice: next })}
                 />
                 <MoneyInput
                   id={`versao-custo-${version.id}`}
-                  label="Seu custo"
+                  label="Valor de compra"
                   value={version.unitCost}
                   onCommit={(next) => change(version.id, { unitCost: next })}
                 />
@@ -126,6 +129,13 @@ export function VersionEditor({ sku, name, product, orders, onSave }: VersionEdi
                 </button>
               </div>
               <p className="mt-2 text-sm text-slate-600">{describeSales(sales.get(version.id))}</p>
+              <UnitEstimateText
+                orders={orders}
+                context={context}
+                sku={sku}
+                salePrice={version.salePrice}
+                unitCost={version.unitCost}
+              />
             </li>
           ))}
         </ul>
@@ -152,7 +162,7 @@ export function VersionEditor({ sku, name, product, orders, onSave }: VersionEdi
         </div>
         <div>
           <label htmlFor={`nova-versao-preco-${sku}`} className={labelClass}>
-            Preço de venda
+            Valor de venda
           </label>
           <input
             id={`nova-versao-preco-${sku}`}
@@ -165,7 +175,7 @@ export function VersionEditor({ sku, name, product, orders, onSave }: VersionEdi
         </div>
         <div>
           <label htmlFor={`nova-versao-custo-${sku}`} className={labelClass}>
-            Seu custo
+            Valor de compra
           </label>
           <input
             id={`nova-versao-custo-${sku}`}

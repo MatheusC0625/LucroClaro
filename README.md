@@ -4,7 +4,7 @@ Painel web que mostra o **lucro real** da loja de um MEI que vende em marketplac
 
 **Demonstração:** [lucro-claro-nshh.vercel.app](https://lucro-claro-nshh.vercel.app). Ela já abre com dados fictícios de uma loja (babuche, lip gloss, maquiagem infantil), então não precisa importar nada.
 
-![Tela inicial com o resumo do mês, metas e produtos campeões](docs/inicio.png)
+![Tela inicial com o resumo do mês e o gráfico de vendas e lucro](docs/inicio.png)
 
 ## O problema
 
@@ -23,11 +23,10 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 
 | Tela | O que responde |
 | --- | --- |
-| **Início** | Lucro de hoje, da semana e do mês, metas com barra de progresso e produtos campeões |
+| **Início** | Gráfico de vendas e lucro mês a mês, resumo do mês escolhido, produtos, metas e campeões |
 | **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
-| **Análise** | Resultado do relatório na hora: o que a Shopee ficou, os custos de cada produto e o lucro |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
-| **Produtos e custos** | Custo de cada produto e de cada versão (por exemplo, com e sem botons), custos extras por pedido e taxas com data de vigência |
+| **Produtos e custos** | Valor de compra e de venda de cada produto e versão, estimativa do que sobra por venda, custos extras e taxas |
 | **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, dias de pico e produtos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
@@ -35,7 +34,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 ![Comparação entre dois meses, lado a lado](docs/comparar.png)
 ![Lucro por produto, com o produto que dá prejuízo destacado](docs/lucro-por-produto.png)
 
-Há um botão de **tema claro ou escuro** no canto superior direito. Na primeira visita o app segue a preferência do sistema.
+Há um botão de **tema claro ou escuro** ao lado do logo. Na primeira visita o app segue a preferência do sistema.
 
 ## Privacidade em primeiro lugar
 
@@ -61,7 +60,7 @@ Há dois modos, e a tela sempre diz qual está em uso:
 - **React 19** e **TypeScript**, com **Vite**
 - **Tailwind CSS 4** para o visual responsivo
 - **React Router** para as telas
-- **Recharts** para os gráficos
+- **Recharts** para os gráficos e **NumberFlow** para os números animados
 - **Dexie** (IndexedDB) para guardar os dados no navegador
 - **SheetJS** para ler `.xlsx` e `.csv`
 - **Vitest** para os testes, **oxlint** para o lint

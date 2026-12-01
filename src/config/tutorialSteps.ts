@@ -62,13 +62,13 @@ export const tutorialSections: TutorialSection[] = [
   },
   {
     id: 'lucro-claro',
-    title: 'Parte 2: ver a análise no Lucro Claro',
+    title: 'Parte 2: ver o resultado no Lucro Claro',
     steps: [
       {
         title: 'Solte o arquivo na tela Importar',
         instructions: [
           'Arraste o arquivo para a área tracejada, ou clique nela para escolher.',
-          'Pronto: o app lê o arquivo, guarda as vendas e abre a análise sozinho.',
+          'Pronto: o app lê o arquivo, guarda as vendas e abre a Início sozinho.',
         ],
         image: {
           src: '/tutorial/enviar-arquivo.png',
@@ -76,14 +76,15 @@ export const tutorialSections: TutorialSection[] = [
         },
       },
       {
-        title: 'Informe o custo e veja o lucro',
+        title: 'Informe o valor de compra e veja o lucro',
         instructions: [
-          'Digite quanto você paga por 1 unidade de cada produto. É só uma vez.',
-          'O lucro aparece assim que todos os custos forem informados.',
+          'Digite quanto você pagou em 1 unidade de cada produto. É só uma vez.',
+          'O valor de venda é opcional: com ele o app mostra quanto deve sobrar em cada venda.',
+          'O lucro e o gráfico aparecem completos quando todos os produtos tiverem o valor de compra.',
         ],
         image: {
-          src: '/tutorial/analise.png',
-          alt: 'Análise das vendas com o valor que sobrou depois das taxas e os campos de custo de cada produto',
+          src: '/tutorial/inicio-custos.png',
+          alt: 'Início com o resumo do mês, o gráfico de vendas e os campos de valor de compra de cada produto',
         },
       },
     ],

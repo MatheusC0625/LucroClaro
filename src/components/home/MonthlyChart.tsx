@@ -1,0 +1,176 @@
+import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import type { MonthPoint } from '../../services/calculations/monthlySeries'
+import type { Month } from '../../services/calculations/monthReport'
+import { formatCurrency } from '../../services/format/currency'
+import { formatMonth, formatShortMonth } from '../../services/format/monthMessages'
+import { cardClass, inputClass, labelClass } from '../ui/styles'
+
+const SALES_COLOR = '#2a78d6'
+const PROFIT_COLOR = '#1baf7a'
+const LOSS_COLOR = '#e34948'
+
+const formatAxis = (value: number) =>
+  `R$ ${new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}`
+
+interface ChartRow extends MonthPoint {
+  label: string
+  sales: number
+  gain: number | undefined
+}
+
+function ChartTooltip({ row }: { row: ChartRow | undefined }) {
+  if (!row) return null
+  const loss = row.profit !== null && row.profit < 0
+
+  return (
+    <div className="min-w-48 rounded-lg border border-slate-200 bg-white text-sm shadow-md">
+      <div className="flex justify-between gap-4 border-b border-slate-200 px-3 py-2">
+        <span className="font-semibold">{formatMonth(row.month)}</span>
+        <span className="text-slate-600">
+          {row.orders} {row.orders === 1 ? 'pedido' : 'pedidos'}
+        </span>
+      </div>
+      <dl className="flex flex-col gap-1 px-3 py-2">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="h-1 w-3 rounded-full" style={{ background: SALES_COLOR }} />
+          <dd className="font-semibold">{formatCurrency(row.revenue)}</dd>
+          <dt className="ml-auto pl-4 text-slate-600">Vendas</dt>
+        </div>
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="h-1 w-3 rounded-full" style={{ background: loss ? LOSS_COLOR : PROFIT_COLOR }} />
+          <dd className="font-semibold">{row.profit === null ? '—' : formatCurrency(row.profit)}</dd>
+          <dt className="ml-auto pl-4 text-slate-600">
+            {row.profit === null ? 'Falta valor de compra' : loss ? 'Prejuízo' : 'Lucro'}
+          </dt>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span aria-hidden="true" className="h-3 w-3 rounded-sm" style={{ background: color }} />
+      {label}
+    </span>
+  )
+}
+
+interface MonthlyChartProps {
+  series: MonthPoint[]
+  selected: Month
+  onSelect: (month: Month) => void
+}
+
+export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) {
+  const data: ChartRow[] = series.map((point) => ({
+    ...point,
+    label: formatShortMonth(point.month),
+    sales: point.revenue / 100,
+    gain: point.profit === null ? undefined : point.profit / 100,
+  }))
+  const hasLoss = series.some((point) => point.profit !== null && point.profit < 0)
+
+  return (
+    <section className={cardClass} aria-labelledby="grafico-meses">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 id="grafico-meses" className="font-semibold">
+            Vendas e lucro mês a mês
+          </h2>
+          <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
+            <LegendItem color={SALES_COLOR} label="Vendas" />
+            <LegendItem color={PROFIT_COLOR} label="Lucro" />
+            {hasLoss && <LegendItem color={LOSS_COLOR} label="Prejuízo" />}
+          </div>
+        </div>
+        <div className="w-full sm:w-56">
+          <label htmlFor="mes-escolhido" className={labelClass}>
+            Mês em detalhe
+          </label>
+          <select
+            id="mes-escolhido"
+            className={inputClass}
+            value={selected}
+            onChange={(event) => onSelect(event.target.value)}
+          >
+            {[...series]
+              .reverse()
+              .filter((point) => point.orders > 0)
+              .map((point) => (
+                <option key={point.month} value={point.month}>
+                  {formatMonth(point.month)}
+                </option>
+              ))}
+          </select>
+        </div>
+      </div>
+
+      <div
+        role="img"
+        aria-label="Gráfico de barras com vendas e lucro de cada mês. Os mesmos números estão na tabela a seguir."
+        className="mt-4 h-72 cursor-pointer"
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart
+            data={data}
+            barGap={2}
+            margin={{ top: 8, right: 4, left: 0, bottom: 0 }}
+            onClick={(state) => {
+              if (state?.activeTooltipIndex === undefined || state.activeTooltipIndex === null) return
+              const row = data[Number(state.activeTooltipIndex)]
+              if (row && row.orders > 0) onSelect(row.month)
+            }}
+          >
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="label" tick={{ fontSize: 12 }} tickLine={false} />
+            <YAxis tickFormatter={formatAxis} width={64} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+            <ReferenceLine y={0} stroke="#64748b" />
+            <Tooltip
+              cursor={{ fill: 'rgba(100, 116, 139, 0.15)' }}
+              content={({ active, payload }) => (
+                <ChartTooltip row={active ? (payload?.[0]?.payload as ChartRow | undefined) : undefined} />
+              )}
+            />
+            <Bar dataKey="sales" fill={SALES_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]}>
+              {data.map((row) => (
+                <Cell key={row.month} fillOpacity={row.month === selected ? 1 : 0.5} />
+              ))}
+            </Bar>
+            <Bar dataKey="gain" fill={PROFIT_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]}>
+              {data.map((row) => (
+                <Cell
+                  key={row.month}
+                  fill={(row.gain ?? 0) < 0 ? LOSS_COLOR : PROFIT_COLOR}
+                  fillOpacity={row.month === selected ? 1 : 0.5}
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+
+      <table className="sr-only">
+        <caption>Vendas e lucro de cada mês</caption>
+        <thead>
+          <tr>
+            <th scope="col">Mês</th>
+            <th scope="col">Vendas</th>
+            <th scope="col">Lucro</th>
+          </tr>
+        </thead>
+        <tbody>
+          {series.map((point) => (
+            <tr key={point.month}>
+              <th scope="row">{formatMonth(point.month)}</th>
+              <td>{formatCurrency(point.revenue)}</td>
+              <td>{point.profit === null ? 'Falta valor de compra' : formatCurrency(point.profit)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-sm text-slate-600">Clique em um mês para ver os detalhes dele abaixo.</p>
+    </section>
+  )
+}

@@ -33,7 +33,8 @@ export function Layout() {
           >
             LC
           </span>
-          <span className="text-lg font-semibold">Lucro Claro</span>
+          <span className="mr-auto text-lg font-semibold">Lucro Claro</span>
+          <ThemeToggle />
         </div>
         <nav aria-label="Principal" className="flex flex-col gap-1">
           {navItems.map((item) => (
@@ -46,11 +47,7 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <DataModeBar />
-        <div className="flex items-center gap-2 bg-emerald-50 px-4 py-1">
-          <p className="flex-1 text-center text-sm text-emerald-900">
-            Seus dados ficam só neste navegador. Nada é enviado para servidor
-            nenhum.
-          </p>
+        <div className="flex justify-end px-2 pt-2 md:hidden">
           <ThemeToggle />
         </div>
         <main id="conteudo" className="flex-1 p-4 pb-24 md:p-8 md:pb-8">

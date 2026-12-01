@@ -1,3 +1,4 @@
+import type { CostContext } from '../../services/calculations/profit'
 import type { ProductSummary } from '../../services/calculations/ranking'
 import { formatCurrency } from '../../services/format/currency'
 import type { Order } from '../../types/order'
@@ -7,7 +8,7 @@ import { secondaryButtonClass } from '../ui/styles'
 
 interface ProductResultsProps {
   products: ProductSummary[]
-  registeredProducts: Product[]
+  context: CostContext
   orders: Order[]
   openSku: string | null
   onToggle: (sku: string | null) => void
@@ -40,7 +41,7 @@ function ResultRow({ product, hasCost }: { product: ProductSummary; hasCost: boo
             </p>
           </>
         ) : (
-          <p className="text-sm font-semibold text-amber-800">Falta o custo</p>
+          <p className="text-sm font-semibold text-amber-800">Falta o valor de compra</p>
         )}
       </div>
     </div>
@@ -49,7 +50,7 @@ function ResultRow({ product, hasCost }: { product: ProductSummary; hasCost: boo
 
 export function ProductResults({
   products,
-  registeredProducts,
+  context,
   orders,
   openSku,
   onToggle,
@@ -63,7 +64,7 @@ export function ProductResults({
   return (
     <ul className="flex flex-col gap-3">
       {[...groups].map(([sku, rows]) => {
-        const registered = registeredProducts.find((product) => product.sku === sku)
+        const registered = context.products.find((product) => product.sku === sku)
         const open = openSku === sku
         return (
           <li key={sku} id={`produto-${sku}`} className="overflow-hidden rounded-xl bg-white shadow-sm">
@@ -93,6 +94,7 @@ export function ProductResults({
                   name={rows[0].name}
                   product={registered}
                   orders={orders}
+                  context={context}
                   onSave={onSave}
                 />
               )}

@@ -39,7 +39,7 @@ export function ImportPage() {
       warnings: imported.warnings,
       quantityAssumed: imported.quantityAssumed,
     }
-    navigate('/analise', { state: notice })
+    navigate('/', { state: notice })
     setMode('real')
   }
 
@@ -96,7 +96,7 @@ export function ImportPage() {
       <div>
         <h1 className="text-2xl font-bold">Analisar a minha loja</h1>
         <p className="mt-2 max-w-prose text-slate-600">
-          Solte aqui o relatório que você baixou da Shopee. A análise aparece na hora.
+          Solte aqui o relatório que você baixou da Shopee. O resultado aparece na hora.
         </p>
       </div>
 
@@ -104,7 +104,7 @@ export function ImportPage() {
 
       {busy && (
         <p role="status" className="text-slate-700">
-          Analisando o arquivo...
+          Lendo o arquivo...
         </p>
       )}
       {error && (

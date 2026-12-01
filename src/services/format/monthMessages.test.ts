@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { MonthReport } from '../calculations/monthReport'
-import { describeMonthComparison, formatMonth } from './monthMessages'
+import { describeMonthComparison, formatMonth, formatShortMonth } from './monthMessages'
 
 const report = (month: string, revenue: number, profit: number, unknownCostSkus: string[] = []) =>
   ({ month, summary: { revenue, profit, unknownCostSkus } }) as unknown as MonthReport
@@ -9,6 +9,13 @@ describe('formatMonth', () => {
   it('escreve o mês por extenso', () => {
     expect(formatMonth('2026-11')).toBe('novembro de 2026')
     expect(formatMonth('2025-01')).toBe('janeiro de 2025')
+  })
+})
+
+describe('formatShortMonth', () => {
+  it('abrevia o mês para caber no gráfico', () => {
+    expect(formatShortMonth('2026-11')).toBe('nov/26')
+    expect(formatShortMonth('2025-01')).toBe('jan/25')
   })
 })
 

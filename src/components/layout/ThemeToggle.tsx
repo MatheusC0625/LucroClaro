@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const STORAGE_KEY = 'lucro-claro-theme'
 
@@ -19,14 +19,21 @@ function MoonIcon() {
   )
 }
 
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  return () => observer.disconnect()
+}
+
+const isDarkTheme = () => document.documentElement.classList.contains('dark')
+
 export function ThemeToggle() {
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
+  const dark = useSyncExternalStore(subscribeToTheme, isDarkTheme)
   const label = dark ? 'Usar tema claro' : 'Usar tema escuro'
 
   function toggle() {
     const next = !dark
     document.documentElement.classList.toggle('dark', next)
-    setDark(next)
     try {
       localStorage.setItem(STORAGE_KEY, next ? 'dark' : 'light')
     } catch {
@@ -40,7 +47,7 @@ export function ThemeToggle() {
       onClick={toggle}
       aria-label={label}
       title={label}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-emerald-900 hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
     >
       {dark ? <SunIcon /> : <MoonIcon />}
     </button>

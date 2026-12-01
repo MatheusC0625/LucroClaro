@@ -34,6 +34,11 @@ export function ProductsPage() {
                   products={data.products}
                   unregistered={data.unregistered}
                   orders={data.orders}
+                  context={{
+                    products: data.products,
+                    extraCosts: data.extraCosts,
+                    feeSettings: data.feeSettings,
+                  }}
                   onSave={saveProduct}
                 />
               ),

@@ -5,6 +5,7 @@ import type { CostContext } from '../services/calculations/profit'
 import { todayISO } from '../services/format/date'
 import type { Goal } from '../types/goal'
 import type { Order } from '../types/order'
+import type { Product } from '../types/product'
 import { useDataMode } from './useDataMode'
 
 interface RawHomeData {
@@ -12,6 +13,8 @@ interface RawHomeData {
   context: CostContext
   goal: Goal
 }
+
+const EMPTY_CONTEXT: CostContext = { products: [], extraCosts: [], feeSettings: [] }
 
 export function useHomeData() {
   const { repos, mode } = useDataMode()
@@ -46,13 +49,20 @@ export function useHomeData() {
     setRaw((current) => (current ? { ...current, goal } : current))
   }
 
+  async function saveProduct(product: Product) {
+    await repos.saveProduct(product)
+    const context = await repos.getCostContext()
+    setRaw((current) => (current ? { ...current, context } : current))
+  }
+
   return {
     today,
     summary,
     goal: raw?.goal ?? DEFAULT_GOAL,
+    orders: raw?.orders ?? [],
+    context: raw?.context ?? EMPTY_CONTEXT,
     hasOrders: raw ? raw.orders.length > 0 : null,
-    lastOrderDate:
-      raw?.orders.reduce((last, order) => (order.createdDate > last ? order.createdDate : last), '') ?? '',
     saveGoal,
+    saveProduct,
   }
 }

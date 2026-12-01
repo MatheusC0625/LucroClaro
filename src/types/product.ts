@@ -11,5 +11,6 @@ export interface Product {
   sku: string
   name: string
   unitCost: Cents
+  salePrice?: Cents
   versions?: ProductVersion[]
 }

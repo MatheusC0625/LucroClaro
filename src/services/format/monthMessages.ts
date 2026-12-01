@@ -8,6 +8,14 @@ export function formatMonth(month: string): string {
   return monthFormatter.format(new Date(Date.UTC(year, monthNumber - 1, 1)))
 }
 
+export function formatShortMonth(month: string): string {
+  const [year, monthNumber] = month.split('-').map(Number)
+  const name = new Intl.DateTimeFormat('pt-BR', { month: 'short', timeZone: 'UTC' })
+    .format(new Date(Date.UTC(year, monthNumber - 1, 1)))
+    .replace('.', '')
+  return `${name}/${String(year).slice(2)}`
+}
+
 export function describeMonthComparison(first: MonthReport, second: MonthReport): string {
   if (first.month === second.month) return 'Escolha dois meses diferentes para comparar.'
 

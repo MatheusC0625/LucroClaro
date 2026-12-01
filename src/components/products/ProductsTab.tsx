@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import type { UnregisteredProduct } from '../../services/calculations/catalog'
+import type { CostContext } from '../../services/calculations/profit'
 import { parseCurrencyInput } from '../../services/format/currency'
 import type { Order } from '../../types/order'
 import type { Product } from '../../types/product'
@@ -16,6 +17,7 @@ interface ProductsTabProps {
   products: Product[]
   unregistered: UnregisteredProduct[]
   orders: Order[]
+  context: CostContext
   onSave: (product: Product) => void
 }
 
@@ -29,6 +31,7 @@ function AddProductForm({
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
   const [cost, setCost] = useState('')
+  const [sale, setSale] = useState('')
   const [error, setError] = useState<string | null>(null)
 
   function handleSubmit(event: FormEvent) {
@@ -36,18 +39,20 @@ function AddProductForm({
     const cleanSku = sku.trim()
     const cleanName = name.trim()
     const cents = parseCurrencyInput(cost)
+    const saleCents = sale.trim() === '' ? undefined : parseCurrencyInput(sale)
 
     if (!cleanSku || !cleanName) {
       setError('Preencha o código e o nome do produto.')
-    } else if (cents === null) {
-      setError('Digite o custo como 12,50.')
+    } else if (cents === null || saleCents === null) {
+      setError('Digite os valores como 12,50.')
     } else if (products.some((product) => product.sku === cleanSku)) {
       setError('Já existe um produto com esse código.')
     } else {
-      onSave({ sku: cleanSku, name: cleanName, unitCost: cents })
+      onSave({ sku: cleanSku, name: cleanName, unitCost: cents, salePrice: saleCents })
       setSku('')
       setName('')
       setCost('')
+      setSale('')
       setError(null)
     }
   }
@@ -61,15 +66,15 @@ function AddProductForm({
         </label>
         <input id="novo-sku" className={inputClass} value={sku} onChange={(e) => setSku(e.target.value)} />
       </div>
-      <div className="md:col-span-2">
+      <div className="md:col-span-3">
         <label htmlFor="novo-nome" className={labelClass}>
           Nome do produto
         </label>
         <input id="novo-nome" className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
       </div>
-      <div>
+      <div className="md:col-span-2">
         <label htmlFor="novo-custo" className={labelClass}>
-          Custo de 1 unidade
+          Valor de compra
         </label>
         <input
           id="novo-custo"
@@ -78,6 +83,19 @@ function AddProductForm({
           placeholder="12,00"
           value={cost}
           onChange={(e) => setCost(e.target.value)}
+        />
+      </div>
+      <div className="md:col-span-2">
+        <label htmlFor="novo-venda" className={labelClass}>
+          Valor de venda (opcional)
+        </label>
+        <input
+          id="novo-venda"
+          className={inputClass}
+          inputMode="decimal"
+          placeholder="39,90"
+          value={sale}
+          onChange={(e) => setSale(e.target.value)}
         />
       </div>
       {error && (
@@ -94,18 +112,18 @@ function AddProductForm({
   )
 }
 
-export function ProductsTab({ products, unregistered, orders, onSave }: ProductsTabProps) {
+export function ProductsTab({ products, unregistered, orders, context, onSave }: ProductsTabProps) {
   return (
     <div className="flex flex-col gap-6">
       <p className="max-w-prose text-slate-700">
-        Informe quanto você paga por 1 unidade de cada produto. É com esse valor
-        que o Lucro Claro descobre quanto sobrou de verdade em cada venda.
+        Informe o valor de compra de cada produto: é com ele que o Lucro Claro descobre quanto sobrou de
+        verdade. Com o valor de venda, o app mostra quanto deve sobrar em cada venda.
       </p>
 
       {unregistered.length > 0 && (
         <section aria-labelledby="sem-custo">
           <h2 id="sem-custo" className="text-lg font-semibold">
-            Falta o custo destes produtos
+            Falta o valor de compra destes produtos
           </h2>
           <p className="mt-1 max-w-prose text-sm text-slate-700">
             Você vendeu estes produtos, mas ainda não disse quanto custam. Até lá
@@ -128,7 +146,13 @@ export function ProductsTab({ products, unregistered, orders, onSave }: Products
         ) : (
           <ul className="mt-3 flex flex-col gap-3">
             {products.map((product) => (
-              <ProductItem key={product.sku} product={product} orders={orders} onSave={onSave} />
+              <ProductItem
+                key={product.sku}
+                product={product}
+                orders={orders}
+                context={context}
+                onSave={onSave}
+              />
             ))}
           </ul>
         )}
