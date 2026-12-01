@@ -19,6 +19,6 @@ export const sectionTitleClass = 'text-2xl font-normal tracking-tight'
 
 export const noticeClass = 'rounded-lg border border-slate-200 bg-slate-50 p-5 text-lg font-semibold leading-snug'
 
-export const linkClass = 'font-semibold text-brand-700 hover:underline'
+export const linkClass = 'app-link font-semibold text-brand-700 hover:underline'
 
 export const labelClass = 'mb-1 block text-sm font-medium text-slate-700'

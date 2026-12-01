@@ -63,7 +63,7 @@ export function ProfitByProductPage() {
                 onClick={() => setPresetId(option.id)}
                 className={`rounded-full border px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                   presetId === option.id
-                    ? 'border-brand-600 bg-brand-600 text-white'
+                    ? 'border-brand-600 bg-brand-600 text-on-brand'
                     : 'border-slate-300 bg-surface text-slate-800 hover:bg-slate-50'
                 }`}
               >

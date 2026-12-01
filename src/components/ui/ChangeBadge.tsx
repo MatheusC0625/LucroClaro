@@ -16,6 +16,6 @@ export function ChangeBadge({ percent, lowerIsBetter = false }: ChangeBadgeProps
         : 'border-red-200 bg-red-50 text-red-800'
 
   return (
-    <span className={`rounded-md border px-1.5 py-0.5 text-xs font-semibold ${tone}`}>{formatChange(percent)}</span>
+    <span className={`change-badge rounded-md border px-1.5 py-0.5 text-xs font-semibold ${tone}`}>{formatChange(percent)}</span>
   )
 }
