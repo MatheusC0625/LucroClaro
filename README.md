@@ -34,7 +34,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 ![Comparação entre dois meses, lado a lado](docs/comparar.png)
 ![Lucro por produto, com o produto que dá prejuízo destacado](docs/lucro-por-produto.png)
 
-Há um botão de **tema claro (creme e laranja) ou escuro (azul-marinho)** no topo. Na primeira visita o app segue a preferência do sistema.
+Há um botão de **tema claro (creme e laranja) ou escuro (neutro)** no topo. Na primeira visita o app segue a preferência do sistema.
 
 ## Privacidade em primeiro lugar
 
