@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { formatCurrency } from './currency'
-import { describeProfitChange } from './dashboardMessages'
+import { describeMargin, describeProfitChange } from './dashboardMessages'
 
 const october = { profit: 5000, label: 'em outubro de 2026' }
+
+describe('describeMargin', () => {
+  it('explica a margem a cada cem reais', () => {
+    expect(describeMargin(0.242)).toBe(`De cada R$ 100,00 vendidos, sobraram ${formatCurrency(2420)}.`)
+    expect(describeMargin(-0.05)).toBe(`De cada R$ 100,00 vendidos, você perdeu ${formatCurrency(500)}.`)
+  })
+})
 
 describe('describeProfitChange', () => {
   it('diz quanto o lucro subiu ou caiu', () => {

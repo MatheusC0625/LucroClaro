@@ -5,7 +5,7 @@ interface ProgressBarProps {
 }
 
 const toneClass = {
-  ok: 'bg-brand-600',
+  ok: 'bg-meter',
   warning: 'bg-amber-500',
   danger: 'bg-red-600',
 }

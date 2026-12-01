@@ -5,13 +5,12 @@ import { ChampionsCard } from '../components/home/ChampionsCard'
 import { GoalsCard } from '../components/home/GoalsCard'
 import { Greeting } from '../components/home/Greeting'
 import { MeiBlock } from '../components/home/MeiBlock'
-import { MoneySplit } from '../components/home/MoneySplit'
+import { MonthMath } from '../components/home/MonthMath'
 import { MonthlyChart } from '../components/home/MonthlyChart'
 import { PeriodCard } from '../components/home/PeriodCard'
-import { StatBlock, UsageBar } from '../components/home/StatBlock'
+import { StatBlock } from '../components/home/StatBlock'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
 import { AnimatedMoney } from '../components/ui/AnimatedMoney'
-import { ChangeBadge } from '../components/ui/ChangeBadge'
 import {
   cardClass,
   linkClass,
@@ -22,7 +21,6 @@ import {
 import { useDataMode } from '../hooks/useDataMode'
 import { useHomeData } from '../hooks/useHomeData'
 import { findUnregisteredProducts } from '../services/calculations/catalog'
-import { calculateDifference } from '../services/calculations/comparison'
 import { summarizeComparisonMonth } from '../services/calculations/monthComparison'
 import { buildMonthlySeries } from '../services/calculations/monthlySeries'
 import {
@@ -34,10 +32,9 @@ import {
 import { getWeekPeriod } from '../services/calculations/periods'
 import { sortProducts } from '../services/calculations/productSort'
 import { findChampions } from '../services/calculations/ranking'
-import { describeProfitChange, type ProfitComparison } from '../services/format/dashboardMessages'
+import { describeMargin, describeProfitChange, type ProfitComparison } from '../services/format/dashboardMessages'
 import { formatDate } from '../services/format/date'
 import { formatMonth } from '../services/format/monthMessages'
-import { formatPercent } from '../services/format/percent'
 import type { ImportNotice } from '../services/import/autoImport'
 
 export function HomePage() {
@@ -99,11 +96,9 @@ export function HomePage() {
   const loss = !waitingForCosts && report.summary.profit < 0
   const shopeeKept = report.summary.platformFees + report.summary.shippingCost
   const headline = waitingForCosts ? report.summary.revenue - shopeeKept : Math.abs(report.summary.profit)
-  const bestMonthOrders = Math.max(...series.map((point) => point.orders), report.summary.orderCount)
   const week = getWeekPeriod(today)
 
-  const change = (current: number, base: number | undefined) =>
-    base === undefined ? null : calculateDifference(current, base).percent
+  const difference = comparison ? report.summary.profit - comparison.profit : 0
 
   return (
     <section className="flex flex-col gap-10">
@@ -123,61 +118,38 @@ export function HomePage() {
         </h2>
         {warning && <p className="mt-1 text-sm text-slate-600">{warning}</p>}
         <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
-        <StatBlock
-          title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'}
-          icon="box"
-          badge={
-            comparison && !waitingForCosts ? (
-              <ChangeBadge percent={change(report.summary.profit, comparison.profit)} />
-            ) : null
-          }
-          value={
-            <span className={loss ? 'text-red-700' : ''}>
-              <AnimatedMoney cents={headline} />
-            </span>
-          }
-          caption="no mês"
-          footnote={
-            waitingForCosts
-              ? `Informe o valor de compra ${missing === 1 ? 'do produto' : `dos ${missing} produtos`} abaixo para ver o lucro.`
-              : describeProfitChange(report.summary.profit, comparison)
-          }
-        >
-          {!waitingForCosts && report.summary.margin !== null && (
-            <UsageBar
-              label="Virou lucro"
-              value={formatPercent(report.summary.margin)}
-              total="das vendas"
-              ratio={report.summary.margin}
-            />
+        <StatBlock title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'} icon="box">
+          <p className={`text-3xl font-semibold ${loss ? 'text-red-700' : ''}`}>
+            <AnimatedMoney cents={headline} />
+          </p>
+          {waitingForCosts ? (
+            <p className="text-sm text-slate-700">
+              Informe o valor de compra {missing === 1 ? 'do produto' : `dos ${missing} produtos`} abaixo para ver o
+              lucro.
+            </p>
+          ) : (
+            <>
+              {comparison && (
+                <p className={`text-sm font-medium ${difference < 0 ? 'text-red-800' : 'text-green-800'}`}>
+                  {difference !== 0 && <span aria-hidden="true">{difference > 0 ? '↑ ' : '↓ '}</span>}
+                  {describeProfitChange(report.summary.profit, comparison)}
+                </p>
+              )}
+              {report.summary.margin !== null && (
+                <p className="text-sm text-slate-700">{describeMargin(report.summary.margin)}</p>
+              )}
+            </>
           )}
-          <UsageBar
-            label="Dias com venda"
-            value={String(report.daysWithSales)}
-            total={String(report.daily.length)}
-            ratio={report.daysWithSales / report.daily.length}
-          />
-          <UsageBar
-            label="Pedidos x melhor mês"
-            value={String(report.summary.orderCount)}
-            total={String(bestMonthOrders)}
-            ratio={report.summary.orderCount / bestMonthOrders}
-          />
         </StatBlock>
 
-        <StatBlock
-          title="Vendas"
-          icon="compare"
-          badge={<ChangeBadge percent={change(report.summary.revenue, base?.revenue)} />}
-          value={<AnimatedMoney cents={report.summary.revenue} />}
-          caption={`em ${report.summary.orderCount} ${report.summary.orderCount === 1 ? 'pedido' : 'pedidos'}`}
-          footnote={
-            <Link to="/produtos?aba=extras" className={linkClass}>
-              {context.extraCosts.length === 0 ? 'Adicionar custos extras' : 'Ajustar custos extras'}
-            </Link>
-          }
-        >
-          <MoneySplit summary={report.summary} />
+        <StatBlock title="A conta do mês" icon="list">
+          <MonthMath summary={report.summary} />
+          <p className="text-sm text-slate-600">
+            {report.summary.orderCount} {report.summary.orderCount === 1 ? 'pedido' : 'pedidos'} no mês.
+          </p>
+          <Link to="/produtos?aba=extras" className={`mt-auto self-start text-sm ${linkClass}`}>
+            {context.extraCosts.length === 0 ? 'Adicionar custos extras' : 'Ajustar custos extras'}
+          </Link>
         </StatBlock>
 
         <MeiBlock />

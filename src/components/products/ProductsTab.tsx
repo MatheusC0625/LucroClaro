@@ -4,11 +4,12 @@ import type { CostContext } from '../../services/calculations/profit'
 import { parseCurrencyInput } from '../../services/format/currency'
 import type { Order } from '../../types/order'
 import type { Product } from '../../types/product'
+import { Modal } from '../ui/Modal'
 import {
-  cardClass,
   inputClass,
   labelClass,
   primaryButtonClass,
+  secondaryButtonClass,
 } from '../ui/styles'
 import { ProductItem } from './ProductItem'
 import { UnregisteredRow } from './UnregisteredRow'
@@ -24,9 +25,11 @@ interface ProductsTabProps {
 function AddProductForm({
   products,
   onSave,
+  onClose,
 }: {
   products: Product[]
   onSave: (product: Product) => void
+  onClose: () => void
 }) {
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
@@ -49,17 +52,12 @@ function AddProductForm({
       setError('Já existe um produto com esse código.')
     } else {
       onSave({ sku: cleanSku, name: cleanName, unitCost: cents, salePrice: saleCents })
-      setSku('')
-      setName('')
-      setCost('')
-      setSale('')
-      setError(null)
+      onClose()
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className={`${cardClass} grid gap-3 md:grid-cols-4 md:items-end`}>
-      <h3 className="font-semibold md:col-span-4">Adicionar produto</h3>
+    <form onSubmit={handleSubmit} className="grid gap-3 md:grid-cols-4 md:items-end">
       <div>
         <label htmlFor="novo-sku" className={labelClass}>
           Código (SKU)
@@ -103,7 +101,10 @@ function AddProductForm({
           {error}
         </p>
       )}
-      <div className="md:col-span-4">
+      <div className="mt-2 flex flex-wrap justify-end gap-2 md:col-span-4">
+        <button type="button" className={secondaryButtonClass} onClick={onClose}>
+          Cancelar
+        </button>
         <button type="submit" className={primaryButtonClass}>
           Adicionar produto
         </button>
@@ -113,12 +114,25 @@ function AddProductForm({
 }
 
 export function ProductsTab({ products, unregistered, orders, context, onSave }: ProductsTabProps) {
+  const [adding, setAdding] = useState(false)
+
   return (
     <div className="flex flex-col gap-6">
-      <p className="max-w-prose text-slate-700">
-        Informe o valor de compra de cada produto: é com ele que o Lucro Claro descobre quanto sobrou de
-        verdade. Com o valor de venda, o app mostra quanto deve sobrar em cada venda.
-      </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <p className="max-w-prose text-slate-700">
+          Informe o valor de compra de cada produto: é com ele que o Lucro Claro descobre quanto sobrou de
+          verdade. Com o valor de venda, o app mostra quanto deve sobrar em cada venda.
+        </p>
+        <button type="button" className={primaryButtonClass} onClick={() => setAdding(true)}>
+          Adicionar produto
+        </button>
+      </div>
+
+      {adding && (
+        <Modal title="Adicionar produto" onClose={() => setAdding(false)}>
+          <AddProductForm products={products} onSave={onSave} onClose={() => setAdding(false)} />
+        </Modal>
+      )}
 
       {unregistered.length > 0 && (
         <section aria-labelledby="sem-custo">
@@ -157,8 +171,6 @@ export function ProductsTab({ products, unregistered, orders, context, onSave }:
           </ul>
         )}
       </section>
-
-      <AddProductForm products={products} onSave={onSave} />
     </div>
   )
 }

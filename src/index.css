@@ -9,6 +9,7 @@
   --color-action-hover: #45433a;
   --color-action-text: #f7f7f4;
   --color-on-brand: #ffffff;
+  --color-meter: #c14e08;
 
   --color-brand-50: #fcefe4;
   --color-brand-100: #f6ddc8;
@@ -32,9 +33,6 @@
   --chart-day: #d9590d;
   --chart-compare: #a8a296;
   --chart-sales: #c3beb0;
-  --chart-cost: #e0a100;
-  --chart-fee: #8f2f4a;
-  --chart-other: #a8a296;
   --chart-peak: #6b2410;
   --chart-loss: #9f1239;
   --chart-grid: #e2e0d8;
@@ -59,6 +57,7 @@ html.dark {
   --color-action: #e5e5e5;
   --color-action-hover: #cfcfcf;
   --color-action-text: #171717;
+  --color-meter: #22c55e;
 
   --color-slate-50: #1f1f1f;
   --color-slate-100: #262626;
@@ -93,22 +92,14 @@ html.dark {
   --color-red-900: #fecaca;
   --color-red-950: #fee2e2;
 
-  --chart-main: #e5e5e5;
+  --chart-main: #22c55e;
   --chart-day: #737373;
   --chart-compare: #525252;
   --chart-sales: #525252;
-  --chart-cost: #a3a3a3;
-  --chart-fee: #737373;
-  --chart-other: #525252;
-  --chart-peak: #fafafa;
+  --chart-peak: #22c55e;
   --chart-loss: #ef4444;
   --chart-grid: #262626;
   --chart-tick: #8a8a8a;
-}
-
-html.dark .change-badge {
-  background-color: transparent;
-  border-color: #333333;
 }
 
 html.dark .app-link {

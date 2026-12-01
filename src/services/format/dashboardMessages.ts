@@ -6,6 +6,11 @@ export interface ProfitComparison {
   label: string
 }
 
+export function describeMargin(margin: number): string {
+  const perHundred = formatCurrency(Math.round(Math.abs(margin) * 10000))
+  return `De cada R$ 100,00 vendidos, ${margin < 0 ? 'você perdeu' : 'sobraram'} ${perHundred}.`
+}
+
 export function describeProfitChange(profit: Cents, comparison: ProfitComparison | null): string {
   if (!comparison) return 'Sem outro mês para comparar o lucro.'
 

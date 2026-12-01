@@ -23,7 +23,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 
 | Tela | O que responde |
 | --- | --- |
-| **Início** | Saudação com o seu nome conforme a hora do dia; lucro, vendas, para onde foi o dinheiro e limite do MEI; gráfico de vendas e lucro mês a mês, produtos, metas e campeões |
+| **Início** | Saudação com o seu nome; lucro do mês, a conta do mês (o que vendeu menos os descontos) e quanto ainda cabe no limite do MEI; gráfico mês a mês, produtos, metas e campeões |
 | **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
 | **Produtos e custos** | Valor de compra e de venda de cada produto e versão, estimativa do que sobra por venda, custos extras e taxas |
