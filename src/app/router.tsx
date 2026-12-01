@@ -5,6 +5,7 @@ import { HomePage } from '../pages/HomePage'
 import { ImportPage } from '../pages/ImportPage'
 import { ImportTutorialPage } from '../pages/ImportTutorialPage'
 import { MeiPage } from '../pages/MeiPage'
+import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitByProductPage } from '../pages/ProfitByProductPage'
 import { ProductsPage } from '../pages/ProductsPage'
 
@@ -39,6 +40,10 @@ export const router = createBrowserRouter([
       {
         path: '/mei',
         element: <MeiPage />,
+      },
+      {
+        path: '*',
+        element: <NotFoundPage />,
       },
     ],
   },
