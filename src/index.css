@@ -3,3 +3,58 @@
 body {
   @apply bg-slate-50 text-slate-900 antialiased;
 }
+
+html.dark {
+  color-scheme: dark;
+
+  --color-slate-50: #0b1220;
+  --color-slate-100: #1f2a40;
+  --color-slate-200: #2e3b53;
+  --color-slate-300: #475569;
+  --color-slate-600: #a9b6c9;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f1f5f9;
+
+  --color-emerald-50: #0c2a22;
+  --color-emerald-100: #10402f;
+  --color-emerald-900: #a7f3d0;
+  --color-emerald-950: #d1fae5;
+
+  --color-amber-50: #2b210d;
+  --color-amber-100: #3d2e0c;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fde68a;
+  --color-amber-950: #fef3c7;
+
+  --color-red-50: #2e1519;
+  --color-red-100: #461a20;
+  --color-red-300: #7f2a2a;
+  --color-red-700: #fca5a5;
+  --color-red-800: #fecaca;
+  --color-red-900: #fecaca;
+  --color-red-950: #fee2e2;
+}
+
+html.dark .bg-white {
+  background-color: #151f32;
+}
+
+html.dark .text-emerald-800 {
+  color: #6ee7b7;
+}
+
+html.dark .recharts-cartesian-axis-tick-value {
+  fill: #cbd5e1 !important;
+}
+
+html.dark .recharts-cartesian-grid line {
+  stroke: #334155;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #151f32 !important;
+  border-color: #475569 !important;
+  color: #e2e8f0;
+}
+

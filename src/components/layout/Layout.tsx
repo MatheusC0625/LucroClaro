@@ -2,6 +2,7 @@ import { NavLink, Outlet } from 'react-router-dom'
 import { navItems } from '../../app/navigation'
 import { useDataMode } from '../../hooks/useDataMode'
 import { DataModeBar } from './DataModeBar'
+import { ThemeToggle } from './ThemeToggle'
 
 function linkClass({ isActive }: { isActive: boolean }) {
   return [
@@ -45,10 +46,13 @@ export function Layout() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <DataModeBar />
-        <p className="bg-emerald-50 px-4 py-2 text-center text-sm text-emerald-900">
-          Seus dados ficam só neste navegador. Nada é enviado para servidor
-          nenhum.
-        </p>
+        <div className="flex items-center gap-2 bg-emerald-50 px-4 py-1">
+          <p className="flex-1 text-center text-sm text-emerald-900">
+            Seus dados ficam só neste navegador. Nada é enviado para servidor
+            nenhum.
+          </p>
+          <ThemeToggle />
+        </div>
         <main id="conteudo" className="flex-1 p-4 pb-24 md:p-8 md:pb-8">
           {storageError ? (
             <p role="alert" className="max-w-prose text-red-800">

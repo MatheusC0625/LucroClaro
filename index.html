@@ -9,6 +9,18 @@
       content="Lucro Claro: veja o lucro real da sua loja de marketplace de um jeito simples. Seus dados ficam só no seu navegador."
     />
     <title>Lucro Claro</title>
+    <script>
+      ;(function () {
+        var saved = null
+        try {
+          saved = localStorage.getItem('lucro-claro-theme')
+        } catch (error) {}
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (saved === 'dark' || (saved !== 'light' && prefersDark)) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

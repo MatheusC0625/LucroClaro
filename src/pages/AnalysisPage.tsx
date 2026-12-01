@@ -144,7 +144,7 @@ export function AnalysisPage() {
           Importar outro arquivo
         </Link>
         <Link to="/comparar" className={secondaryButtonClass}>
-          Comparar períodos
+          Comparar meses
         </Link>
       </div>
     </section>

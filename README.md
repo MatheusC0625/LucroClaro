@@ -28,12 +28,14 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | **Análise** | Resultado do relatório na hora: o que a Shopee ficou, os custos de cada produto e o lucro |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
 | **Produtos e custos** | Custo de cada produto e de cada versão (por exemplo, com e sem botons), custos extras por pedido e taxas com data de vigência |
-| **Comparar** | Dois períodos quaisquer lado a lado, em frases, cartões e gráficos |
+| **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, dias de pico e produtos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
 
-![Comparação entre períodos](docs/comparar.png)
+![Comparação entre dois meses, lado a lado](docs/comparar.png)
 ![Lucro por produto, com o produto que dá prejuízo destacado](docs/lucro-por-produto.png)
+
+Há um botão de **tema claro ou escuro** no canto superior direito. Na primeira visita o app segue a preferência do sistema.
 
 ## Privacidade em primeiro lugar
 
@@ -88,7 +90,7 @@ npm run lint
 
 **Cálculos em funções puras e testadas.** Lucro, margem, metas, períodos, comparação, limite do MEI e as frases mostradas na tela ficam fora do React, em `src/services`. É onde um erro custa caro para o usuário, então são quase 200 testes cobrindo bordas como mês de 28 dias, dia 31 do DAS, base de comparação zero e meta batida com folga.
 
-**Datas como texto `aaaa-mm-dd`.** Evita que um pedido de 31/10 vire 30/10 por causa de fuso horário. A comparação de períodos usa o mesmo trecho dos dois lados (dia 1 ao dia de hoje), para não comparar um mês incompleto com um mês inteiro.
+**Datas como texto `aaaa-mm-dd`.** Evita que um pedido de 31/10 vire 30/10 por causa de fuso horário. A tela inicial compara o mês atual com o mesmo trecho do mês anterior, e a comparação de meses avisa quando um deles ainda pode estar incompleto.
 
 **Camada de fonte de dados isolada.** As telas só conhecem a interface `OrdersDataSource`. A planilha e a demonstração são duas implementações dela, e a integração com a API da Shopee entra como uma terceira, sem reescrever telas nem cálculos.
 
@@ -107,7 +109,7 @@ src/
 ├─ components/     componentes de cada tela e componentes de interface
 ├─ hooks/          carregam dados e entregam prontos para as telas
 ├─ services/
-│  ├─ calculations/  lucro, metas, períodos, comparação, ranking, MEI
+│  ├─ calculations/  lucro, metas, períodos, relatório do mês, ranking, MEI
 │  ├─ import/        leitura da planilha e conversão em pedidos
 │  └─ format/        moeda, datas, porcentagens e frases
 ├─ data-sources/   interface de origem dos pedidos (planilha, demonstração)

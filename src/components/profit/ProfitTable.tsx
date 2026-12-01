@@ -48,18 +48,18 @@ export function ProfitTable({ products, registeredSkus }: ProfitTableProps) {
                     </span>
                   )}
                 </th>
-                <td className="px-3 py-3 text-right">{product.unitsSold}</td>
-                <td className="px-3 py-3 text-right">{formatCurrency(product.revenue)}</td>
-                <td className="px-3 py-3 text-right">
+                <td className="whitespace-nowrap px-3 py-3 text-right">{product.unitsSold}</td>
+                <td className="whitespace-nowrap px-3 py-3 text-right">{formatCurrency(product.revenue)}</td>
+                <td className="whitespace-nowrap px-3 py-3 text-right">
                   {formatCurrency(product.productCosts + product.extraCosts)}
                 </td>
-                <td className="px-3 py-3 text-right">
+                <td className="whitespace-nowrap px-3 py-3 text-right">
                   {formatCurrency(product.platformFees + product.shippingCost)}
                 </td>
-                <td className={`px-3 py-3 text-right font-bold ${loss ? 'text-red-700' : 'text-emerald-800'}`}>
+                <td className={`whitespace-nowrap px-3 py-3 text-right font-bold ${loss ? 'text-red-700' : 'text-emerald-800'}`}>
                   {formatCurrency(product.profit)}
                 </td>
-                <td className={`px-3 py-3 text-right ${loss ? 'font-semibold text-red-700' : ''}`}>
+                <td className={`whitespace-nowrap px-3 py-3 text-right ${loss ? 'font-semibold text-red-700' : ''}`}>
                   {product.margin === null ? '—' : formatPercent(product.margin)}
                 </td>
               </tr>

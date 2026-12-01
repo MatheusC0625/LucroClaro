@@ -1,100 +1,91 @@
-import { useMemo, useState } from 'react'
-import { ComparisonCards } from '../components/compare/ComparisonCards'
-import { ComparisonCharts } from '../components/compare/ComparisonCharts'
-import { PeriodPicker } from '../components/compare/PeriodPicker'
-import { toPeriod, type PeriodInput } from '../components/compare/periodInput'
-import { cardClass } from '../components/ui/styles'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { MonthColumn } from '../components/compare/MonthColumn'
+import { cardClass, primaryButtonClass } from '../components/ui/styles'
 import { useOrdersAndCosts } from '../hooks/useOrdersAndCosts'
-import { comparePeriods } from '../services/calculations/comparison'
-import { getComparePresets } from '../services/calculations/comparePresets'
-import { cumulativeProfitSeries } from '../services/calculations/series'
-import { describeComparison } from '../services/format/compareMessages'
+import {
+  buildMonthReport,
+  describeIncompleteMonth,
+  listMonthsWithSales,
+  pickDefaultMonths,
+  type Month,
+} from '../services/calculations/monthReport'
 import { todayISO } from '../services/format/date'
+import { describeMonthComparison } from '../services/format/monthMessages'
 
 export function ComparePage() {
   const data = useOrdersAndCosts()
+  const [chosenFirst, setFirst] = useState<Month | null>(null)
+  const [chosenSecond, setSecond] = useState<Month | null>(null)
+
+  if (!data) return <p className="text-slate-600">Carregando...</p>
+
   const today = todayISO()
-  const presets = useMemo(() => getComparePresets(today), [today])
+  const months = listMonthsWithSales(data.orders)
+  const defaults = pickDefaultMonths(months, today)
 
-  const [current, setCurrent] = useState<PeriodInput>(presets[0].current)
-  const [base, setBase] = useState<PeriodInput>(presets[0].base)
+  if (!defaults) {
+    return (
+      <section className={`${cardClass} max-w-prose`}>
+        <h1 className="text-2xl font-bold">Comparar meses</h1>
+        <p className="mt-2 text-slate-700">Importe um relatório da Shopee para comparar um mês com outro.</p>
+        <Link to="/importar" className={`${primaryButtonClass} mt-4 inline-block`}>
+          Importar meu relatório
+        </Link>
+      </section>
+    )
+  }
 
-  const currentPeriod = toPeriod(current)
-  const basePeriod = toPeriod(base)
+  const pick = (chosen: Month | null, fallback: Month) => (chosen && months.includes(chosen) ? chosen : fallback)
+  const first = buildMonthReport(data.orders, data.context, pick(chosenFirst, defaults[0]))
+  const second = buildMonthReport(data.orders, data.context, pick(chosenSecond, defaults[1]))
 
-  const result = useMemo(() => {
-    if (!data || !currentPeriod || !basePeriod) return null
-    return {
-      comparison: comparePeriods(data.orders, data.context, currentPeriod, basePeriod),
-      currentSeries: cumulativeProfitSeries(data.orders, data.context, currentPeriod, today),
-      baseSeries: cumulativeProfitSeries(data.orders, data.context, basePeriod, today),
-    }
-  }, [data, currentPeriod, basePeriod, today])
-
-  const same = (a: PeriodInput, b: PeriodInput) => a.start === b.start && a.end === b.end
+  const highestDay = Math.max(...[...first.daily, ...second.daily].map((day) => day.orders), 0)
+  const importedData = data.orders.some((order) => order.source === 'spreadsheet')
+  const registeredSkus = new Set(data.context.products.map((product) => product.sku))
+  const firstWarning = describeIncompleteMonth(first.month, today, importedData)
+  const secondWarning = describeIncompleteMonth(second.month, today, importedData)
+  const hasWarning = firstWarning !== null || secondWarning !== null
 
   return (
-    <section className="flex flex-col gap-6">
+    <section className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Comparar períodos</h1>
-        <p className="mt-2 max-w-prose text-slate-600">
-          Escolha dois períodos quaisquer e veja o que mudou de um para o outro.
-        </p>
+        <h1 className="text-2xl font-bold">Comparar meses</h1>
+        <p className="mt-1 text-slate-600">Escolha dois meses e veja um ao lado do outro.</p>
       </div>
 
-      <div>
-        <p className="mb-2 text-sm font-medium text-slate-700">Comparações prontas</p>
-        <div className="flex flex-wrap gap-2">
-          {presets.map((preset) => {
-            const selected = same(current, preset.current) && same(base, preset.base)
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => {
-                  setCurrent(preset.current)
-                  setBase(preset.base)
-                }}
-                className={`rounded-full border px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
-                  selected
-                    ? 'border-emerald-700 bg-emerald-700 text-white'
-                    : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
-                }`}
-              >
-                {preset.label}
-              </button>
-            )
-          })}
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <PeriodPicker legend="Período atual" idPrefix="atual" value={current} onChange={setCurrent} />
-        <PeriodPicker legend="Comparar com" idPrefix="comparacao" value={base} onChange={setBase} />
-      </div>
-
-      {!result ? (
-        <p role="status" className={`${cardClass} text-slate-700`}>
-          {data ? 'Escolha as datas dos dois períodos para ver a comparação.' : 'Carregando...'}
+      {months.length === 1 ? (
+        <p className="rounded-xl bg-amber-50 p-4 text-amber-900">
+          Por enquanto só há vendas de um mês. Exporte um período maior na Shopee e importe de novo.
         </p>
       ) : (
-        <>
-          <div className="rounded-xl bg-emerald-700 p-6 text-white shadow-sm" role="status">
-            {describeComparison(result.comparison).map((sentence) => (
-              <p key={sentence} className="text-xl font-bold leading-snug md:text-2xl">
-                {sentence}
-              </p>
-            ))}
-          </div>
-          <ComparisonCards comparison={result.comparison} />
-          <ComparisonCharts
-            comparison={result.comparison}
-            currentSeries={result.currentSeries}
-            baseSeries={result.baseSeries}
-          />
-        </>
+        <p role="status" className="rounded-xl bg-emerald-700 p-5 text-xl font-bold leading-snug text-white">
+          {describeMonthComparison(first, second).replace(/R\$ /g, 'R$\u00a0')}
+        </p>
       )}
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <MonthColumn
+          id="primeiro-mes"
+          label="Primeiro mês"
+          report={first}
+          months={months}
+          highestDay={highestDay}
+          warning={hasWarning ? (firstWarning ?? '') : null}
+          registeredSkus={registeredSkus}
+          onChange={setFirst}
+        />
+        <MonthColumn
+          id="segundo-mes"
+          label="Segundo mês"
+          report={second}
+          months={months}
+          highestDay={highestDay}
+          warning={hasWarning ? (secondWarning ?? '') : null}
+          registeredSkus={registeredSkus}
+          onChange={setSecond}
+        />
+      </div>
     </section>
   )
 }
