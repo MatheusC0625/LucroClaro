@@ -6,7 +6,6 @@ import { GoalsCard } from '../components/home/GoalsCard'
 import { MeiBlock } from '../components/home/MeiBlock'
 import { MoneySplit } from '../components/home/MoneySplit'
 import { MonthlyChart } from '../components/home/MonthlyChart'
-import { Overview } from '../components/home/Overview'
 import { PeriodCard } from '../components/home/PeriodCard'
 import { StatBlock, UsageBar } from '../components/home/StatBlock'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
@@ -17,6 +16,7 @@ import { useDataMode } from '../hooks/useDataMode'
 import { useHomeData } from '../hooks/useHomeData'
 import { findUnregisteredProducts } from '../services/calculations/catalog'
 import { calculateDifference } from '../services/calculations/comparison'
+import { summarizeComparisonMonth } from '../services/calculations/monthComparison'
 import { buildMonthlySeries } from '../services/calculations/monthlySeries'
 import {
   buildMonthReport,
@@ -27,7 +27,6 @@ import {
 import { getWeekPeriod } from '../services/calculations/periods'
 import { sortProducts } from '../services/calculations/productSort'
 import { findChampions } from '../services/calculations/ranking'
-import { buildTrend } from '../services/calculations/trend'
 import { describeProfitChange, type ProfitComparison } from '../services/format/dashboardMessages'
 import { formatDate } from '../services/format/date'
 import { formatMonth } from '../services/format/monthMessages'
@@ -39,7 +38,6 @@ export function HomePage() {
   const { today, summary, goal, orders, context, hasOrders, saveGoal, saveProduct } = useHomeData()
   const { isDemo, setMode } = useDataMode()
   const [chosen, setChosen] = useState<Month | null>(null)
-  const [chosenBase, setChosenBase] = useState<Month | null>(null)
   const [openSku, setOpenSku] = useState<string | null>(null)
 
   if (!summary || hasOrders === null) {
@@ -70,18 +68,16 @@ export function HomePage() {
   }
 
   const selected = chosen && months.includes(chosen) ? chosen : months[0]
-  const earlier = months.find((month) => month < selected) ?? months.find((month) => month !== selected) ?? null
-  const baseMonth =
-    chosenBase && chosenBase !== selected && months.includes(chosenBase) ? chosenBase : earlier
+  const baseMonth = months.find((month) => month < selected) ?? null
   const report = buildMonthReport(orders, context, selected)
-  const trend = buildTrend(orders, context, selected, baseMonth, today)
+  const base = baseMonth === null ? null : summarizeComparisonMonth(orders, context, selected, baseMonth, today)
   const series = buildMonthlySeries(orders, context)
   const isCurrentMonth = selected === today.slice(0, 7)
 
   const comparison: ProfitComparison | null =
-    baseMonth !== null && trend.baseTotal !== null && trend.baseTotal.orders > 0 && trend.baseProfitKnown
+    baseMonth !== null && base !== null && base.orderCount > 0 && base.unknownCostSkus.length === 0
       ? {
-          profit: trend.baseTotal.profit,
+          profit: base.profit,
           label: isCurrentMonth
             ? `no mesmo período de ${formatMonth(baseMonth)}`
             : `em ${formatMonth(baseMonth)}`,
@@ -159,7 +155,7 @@ export function HomePage() {
 
         <StatBlock
           title="Vendas"
-          badge={<ChangeBadge percent={change(trend.total.revenue, trend.baseTotal?.revenue)} />}
+          badge={<ChangeBadge percent={change(report.summary.revenue, base?.revenue)} />}
           value={<AnimatedMoney cents={report.summary.revenue} />}
           caption={`em ${report.summary.orderCount} ${report.summary.orderCount === 1 ? 'pedido' : 'pedidos'}`}
           footnote={
@@ -190,15 +186,6 @@ export function HomePage() {
           </ul>
         </section>
       )}
-
-      <Overview
-        trend={trend}
-        months={months}
-        selected={selected}
-        baseMonth={baseMonth}
-        onSelect={setChosen}
-        onCompare={setChosenBase}
-      />
 
       <MonthlyChart series={series} selected={selected} onSelect={setChosen} />
 

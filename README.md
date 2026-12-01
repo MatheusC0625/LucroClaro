@@ -4,7 +4,7 @@ Painel web que mostra o **lucro real** da loja de um MEI que vende em marketplac
 
 **Demonstração:** [lucro-claro-nshh.vercel.app](https://lucro-claro-nshh.vercel.app). Ela já abre com dados fictícios de uma loja (babuche, lip gloss, maquiagem infantil), então não precisa importar nada.
 
-![Tela inicial com lucro, vendas, limite do MEI e gráficos do mês](docs/inicio.png)
+![Tela inicial com lucro, vendas, limite do MEI e o gráfico mês a mês](docs/inicio.png)
 
 ## O problema
 
@@ -23,7 +23,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 
 | Tela | O que responde |
 | --- | --- |
-| **Início** | Lucro, vendas, para onde foi o dinheiro e limite do MEI; comparação dia a dia com outro mês, gráfico mês a mês, produtos, metas e campeões |
+| **Início** | Lucro, vendas, para onde foi o dinheiro e limite do MEI; gráfico de vendas e lucro mês a mês, produtos, metas e campeões |
 | **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
 | **Produtos e custos** | Valor de compra e de venda de cada produto e versão, estimativa do que sobra por venda, custos extras e taxas |

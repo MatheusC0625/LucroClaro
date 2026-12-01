@@ -3,13 +3,14 @@ import type { MonthPoint } from '../../services/calculations/monthlySeries'
 import type { Month } from '../../services/calculations/monthReport'
 import { formatCurrency } from '../../services/format/currency'
 import { formatMonth, formatShortMonth } from '../../services/format/monthMessages'
+import { inputClass, labelClass } from '../ui/styles'
 
-const SALES_COLOR = 'var(--chart-compare)'
+const SALES_COLOR = 'var(--chart-sales)'
 const PROFIT_COLOR = 'var(--chart-main)'
 const LOSS_COLOR = 'var(--chart-loss)'
 
 const formatAxis = (value: number) =>
-  `R$ ${new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}`
+  `R$\u00a0${new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}`
 
 interface ChartRow extends MonthPoint {
   label: string
@@ -73,7 +74,7 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
 
   return (
     <section className="border-t border-slate-200 pt-8" aria-labelledby="grafico-meses">
-      <div>
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="grafico-meses" className="text-xl font-semibold">
             Vendas e lucro mês a mês
@@ -83,6 +84,26 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
             <LegendItem color={PROFIT_COLOR} label="Lucro" />
             {hasLoss && <LegendItem color={LOSS_COLOR} label="Prejuízo" />}
           </div>
+        </div>
+        <div className="w-full sm:w-56">
+          <label htmlFor="mes-escolhido" className={labelClass}>
+            Mês em detalhe
+          </label>
+          <select
+            id="mes-escolhido"
+            className={inputClass}
+            value={selected}
+            onChange={(event) => onSelect(event.target.value)}
+          >
+            {[...series]
+              .reverse()
+              .filter((point) => point.orders > 0)
+              .map((point) => (
+                <option key={point.month} value={point.month}>
+                  {formatMonth(point.month)}
+                </option>
+              ))}
+          </select>
         </div>
       </div>
 
@@ -104,7 +125,7 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
           >
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
             <XAxis dataKey="label" tick={{ fontSize: 12 }} tickLine={false} />
-            <YAxis tickFormatter={formatAxis} width={64} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+            <YAxis tickFormatter={formatAxis} width={80} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
             <ReferenceLine y={0} stroke="var(--chart-compare)" />
             <Tooltip
               cursor={{ fill: 'rgba(100, 116, 139, 0.15)' }}
@@ -149,7 +170,10 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
           ))}
         </tbody>
       </table>
-      <p className="mt-2 text-sm text-slate-600">Clique em um mês para ver os detalhes dele.</p>
+      <p className="mt-2 text-sm text-slate-600">
+        Clique em um mês para ver os números dele acima.
+        {series.some((point) => point.profit === null) && ' A barra de lucro aparece depois que você informa o valor de compra.'}
+      </p>
     </section>
   )
 }

@@ -12,6 +12,7 @@
 :root {
   --chart-main: #4f56e5;
   --chart-compare: #9ca3af;
+  --chart-sales: #9ca3af;
   --chart-cost: #d97706;
   --chart-fee: #c026d3;
   --chart-other: #9ca3af;
@@ -64,6 +65,7 @@ html.dark {
 
   --chart-main: #6366f1;
   --chart-compare: #4b5563;
+  --chart-sales: #7b8494;
   --chart-fee: #d946ef;
   --chart-other: #4b5563;
   --chart-loss: #ef4444;
