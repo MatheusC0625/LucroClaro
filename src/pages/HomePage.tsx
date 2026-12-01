@@ -6,9 +6,11 @@ import { GoalsCard } from '../components/home/GoalsCard'
 import { Greeting } from '../components/home/Greeting'
 import { MeiBlock } from '../components/home/MeiBlock'
 import { MonthMath } from '../components/home/MonthMath'
-import { MonthlyPanel } from '../components/home/MonthlyPanel'
+import { MonthlyChart } from '../components/home/MonthlyChart'
 import { PeriodCard } from '../components/home/PeriodCard'
+import { StatBlock } from '../components/home/StatBlock'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
+import { AnimatedMoney } from '../components/ui/AnimatedMoney'
 import { Tabs } from '../components/ui/Tabs'
 import {
   cardClass,
@@ -21,7 +23,11 @@ import {
 import { useDataMode } from '../hooks/useDataMode'
 import { useHomeData } from '../hooks/useHomeData'
 import { findUnregisteredProducts } from '../services/calculations/catalog'
-import { isTooEarlyToCompare, summarizeComparisonMonth } from '../services/calculations/monthComparison'
+import {
+  isTooEarlyToCompare,
+  MIN_DAYS_TO_COMPARE,
+  summarizeComparisonMonth,
+} from '../services/calculations/monthComparison'
 import { buildMonthlySeries } from '../services/calculations/monthlySeries'
 import {
   buildMonthReport,
@@ -32,7 +38,8 @@ import {
 import { getWeekPeriod } from '../services/calculations/periods'
 import { sortProducts } from '../services/calculations/productSort'
 import { findChampions } from '../services/calculations/ranking'
-import { formatDate, formatLongDate } from '../services/format/date'
+import { describeMargin, describeProfitChange, type ProfitComparison } from '../services/format/dashboardMessages'
+import { formatDate } from '../services/format/date'
 import { formatMonth } from '../services/format/monthMessages'
 import type { ImportNotice } from '../services/import/autoImport'
 
@@ -76,14 +83,32 @@ export function HomePage() {
   const report = buildMonthReport(orders, context, selected)
   const base = baseMonth === null ? null : summarizeComparisonMonth(orders, context, selected, baseMonth, today)
   const series = buildMonthlySeries(orders, context)
+  const isCurrentMonth = selected === today.slice(0, 7)
   const tooEarly = isTooEarlyToCompare(selected, today)
+
+  const comparison: ProfitComparison | null =
+    baseMonth !== null && base !== null && base.orderCount > 0 && base.unknownCostSkus.length === 0
+      ? {
+          profit: base.profit,
+          label: isCurrentMonth
+            ? `no mesmo período de ${formatMonth(baseMonth)}`
+            : `em ${formatMonth(baseMonth)}`,
+        }
+      : null
 
   const importedData = orders.some((order) => order.source === 'spreadsheet')
   const warning = describeIncompleteMonth(selected, today, importedData)
   const unregistered = findUnregisteredProducts(orders, context.products)
+  const waitingForCosts = report.summary.unknownCostSkus.length > 0
+  const missing = report.summary.unknownCostSkus.length
+  const loss = !waitingForCosts && report.summary.profit < 0
+  const shopeeKept = report.summary.platformFees + report.summary.shippingCost
+  const headline = waitingForCosts ? report.summary.revenue - shopeeKept : Math.abs(report.summary.profit)
   const week = getWeekPeriod(today)
 
+  const difference = comparison ? report.summary.profit - comparison.profit : 0
 
+  const discounts = waitingForCosts ? shopeeKept : report.summary.revenue - report.summary.profit
   const orderWord = report.summary.orderCount === 1 ? 'pedido' : 'pedidos'
 
   const overview = (
@@ -105,36 +130,75 @@ export function HomePage() {
         </section>
       )}
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
-        <MonthlyPanel
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatBlock title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'} icon="wallet">
+          <p className={`text-2xl font-bold ${loss ? 'text-red-700' : ''}`}>
+            <AnimatedMoney cents={headline} />
+          </p>
+          {waitingForCosts && (
+            <p className="text-sm text-slate-600">
+              Informe o valor de compra {missing === 1 ? 'do produto' : `dos ${missing} produtos`} para ver o lucro.
+            </p>
+          )}
+          {!waitingForCosts && comparison && tooEarly && (
+            <p className="text-sm text-slate-600">
+              O mês acabou de começar. A comparação aparece a partir do dia {MIN_DAYS_TO_COMPARE}.
+            </p>
+          )}
+          {!waitingForCosts && comparison && !tooEarly && (
+            <p className={`text-sm ${difference < 0 ? 'text-red-800' : 'text-green-800'}`}>
+              {difference !== 0 && <span aria-hidden="true">{difference > 0 ? '↑ ' : '↓ '}</span>}
+              {describeProfitChange(report.summary.profit, comparison)}
+            </p>
+          )}
+        </StatBlock>
+
+        <StatBlock title="Vendas" icon="cart">
+          <p className="text-2xl font-bold">
+            <AnimatedMoney cents={report.summary.revenue} />
+          </p>
+          <p className="text-sm text-slate-600">
+            {report.summary.orderCount} {orderWord} no mês.
+          </p>
+        </StatBlock>
+
+        <StatBlock title="Descontos" icon="receipt">
+          <p className="text-2xl font-bold">
+            <AnimatedMoney cents={discounts} />
+          </p>
+          <p className="text-sm text-slate-600">
+            {waitingForCosts ? 'Só taxas e frete, por enquanto.' : 'Taxas, compra dos produtos e custos extras.'}
+          </p>
+        </StatBlock>
+
+        <MeiBlock />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <MonthlyChart
           series={series}
           selected={selected}
           currentMonth={today.slice(0, 7)}
-          summary={report.summary}
-          baseMonth={baseMonth}
-          base={base}
-          tooEarly={tooEarly}
           onSelect={setChosen}
         />
 
-        <div className="flex flex-col gap-4">
-          <section aria-labelledby="inicio-conta" className={`${cardClass} flex flex-col gap-4`}>
-            <div>
-              <h2 id="inicio-conta" className={sectionTitleClass}>
-                A conta do mês
-              </h2>
-              <p className="text-sm text-slate-600">
-                {report.summary.orderCount} {orderWord} em {formatMonth(selected)}.
-              </p>
-            </div>
-            <MonthMath summary={report.summary} />
-            <Link to="/produtos?aba=extras" className={`self-start text-sm ${linkClass}`}>
-              {context.extraCosts.length === 0 ? 'Adicionar custos extras' : 'Ajustar custos extras'}
-            </Link>
-          </section>
-
-          <MeiBlock />
-        </div>
+        <section aria-labelledby="inicio-conta" className={`${cardClass} flex flex-col gap-4`}>
+          <div>
+            <h2 id="inicio-conta" className={sectionTitleClass}>
+              A conta do mês
+            </h2>
+            <p className="text-sm text-slate-600">
+              {report.summary.orderCount} {orderWord} em {formatMonth(selected)}.
+            </p>
+          </div>
+          <MonthMath summary={report.summary} />
+          {!waitingForCosts && report.summary.margin !== null && (
+            <p className="text-sm text-slate-700">{describeMargin(report.summary.margin)}</p>
+          )}
+          <Link to="/produtos?aba=extras" className={`self-start text-sm ${linkClass}`}>
+            {context.extraCosts.length === 0 ? 'Adicionar custos extras' : 'Ajustar custos extras'}
+          </Link>
+        </section>
       </div>
 
       {(report.summary.estimatedOrderCount > 0 || notice?.quantityAssumed || (notice?.warnings.length ?? 0) > 0) && (
@@ -224,10 +288,7 @@ export function HomePage() {
             </Link>
           </div>
         </div>
-        <p className="mt-1 text-sm text-slate-600">
-          {formatLongDate(today)} · {report.summary.orderCount} {orderWord} em {formatMonth(selected)}
-          {warning && ` · ${warning}`}
-        </p>
+        {warning && <p className="mt-1 text-sm text-slate-600">{warning}</p>}
         {notice && (
           <p role="status" className="mt-2 text-sm font-medium text-brand-700">
             Arquivo importado: {notice.added} {notice.added === 1 ? 'pedido novo' : 'pedidos novos'}

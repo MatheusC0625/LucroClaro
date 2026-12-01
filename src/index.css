@@ -32,9 +32,7 @@
   --chart-main: #d9590d;
   --chart-day: #d9590d;
   --chart-compare: #a8a296;
-  --chart-soft: #efc29c;
-  --chart-sales-strong: #6b6759;
-  --chart-sales-soft: #d5d1c4;
+  --chart-sales: #c3beb0;
   --chart-peak: #6b2410;
   --chart-loss: #9f1239;
   --chart-grid: #e2e0d8;
@@ -97,9 +95,7 @@ html.dark {
   --chart-main: #22c55e;
   --chart-day: #737373;
   --chart-compare: #525252;
-  --chart-soft: #1f4d33;
-  --chart-sales-strong: #e5e5e5;
-  --chart-sales-soft: #404040;
+  --chart-sales: #525252;
   --chart-peak: #22c55e;
   --chart-loss: #ef4444;
   --chart-grid: #262626;

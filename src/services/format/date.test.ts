@@ -8,7 +8,6 @@ import {
   lastDayOfMonth,
   parseBrazilianDate,
   shiftYears,
-  formatLongDate,
 } from './date'
 
 describe('formatDate', () => {
@@ -72,11 +71,5 @@ describe('aritmética de datas', () => {
   it('soma anos sem quebrar o 29/02', () => {
     expect(shiftYears('2026-11-18', -1)).toBe('2025-11-18')
     expect(shiftYears('2028-02-29', 1)).toBe('2029-02-28')
-  })
-})
-
-describe('formatLongDate', () => {
-  it('escreve a data por extenso', () => {
-    expect(formatLongDate('2026-12-01')).toBe('Terça-feira, 1 de dezembro de 2026')
   })
 })
