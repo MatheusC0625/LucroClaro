@@ -67,7 +67,7 @@ export function VersionEditor({ sku, name, product, orders, context, onSave }: V
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <div className="flex flex-col gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4">
       <p className="text-sm text-slate-700">
         Cadastre cada versão deste produto, como "Com botons" e "Sem botons". Cada venda vai para a versão com o preço de
         venda mais próximo.
@@ -94,7 +94,7 @@ export function VersionEditor({ sku, name, product, orders, context, onSave }: V
       {versions.length > 0 && (
         <ul className="flex flex-col gap-3">
           {versions.map((version) => (
-            <li key={version.id} className="rounded-lg bg-white p-3 shadow-sm">
+            <li key={version.id} className="rounded-lg border border-slate-200 bg-white p-3">
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <div className="sm:col-span-3">
                   <NameInput

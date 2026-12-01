@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { MonthColumn } from '../components/compare/MonthColumn'
 import { AnimatedSentence } from '../components/ui/AnimatedSentence'
-import { cardClass, primaryButtonClass } from '../components/ui/styles'
+import { cardClass, noticeClass, primaryButtonClass } from '../components/ui/styles'
 import { useOrdersAndCosts } from '../hooks/useOrdersAndCosts'
 import {
   buildMonthReport,
@@ -28,7 +28,7 @@ export function ComparePage() {
   if (!defaults) {
     return (
       <section className={`${cardClass} max-w-prose`}>
-        <h1 className="text-2xl font-bold">Comparar meses</h1>
+        <h1 className="text-xl font-semibold">Comparar meses</h1>
         <p className="mt-2 text-slate-700">Importe um relatório da Shopee para comparar um mês com outro.</p>
         <Link to="/importar" className={`${primaryButtonClass} mt-4 inline-block`}>
           Importar meu relatório
@@ -51,16 +51,16 @@ export function ComparePage() {
   return (
     <section className="flex flex-col gap-5">
       <div>
-        <h1 className="text-2xl font-bold">Comparar meses</h1>
+        <h1 className="text-xl font-semibold">Comparar meses</h1>
         <p className="mt-1 text-slate-600">Escolha dois meses e veja um ao lado do outro.</p>
       </div>
 
       {months.length === 1 ? (
-        <p className="rounded-xl bg-amber-50 p-4 text-amber-900">
+        <p className="rounded-lg bg-amber-50 p-4 text-amber-900">
           Por enquanto só há vendas de um mês. Exporte um período maior na Shopee e importe de novo.
         </p>
       ) : (
-        <p role="status" className="rounded-xl bg-emerald-700 p-5 text-xl font-bold leading-snug text-white">
+        <p role="status" className={noticeClass}>
           <AnimatedSentence text={describeMonthComparison(first, second)} />
         </p>
       )}

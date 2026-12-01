@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
 
 export interface TabItem {
   id: string
@@ -6,8 +6,14 @@ export interface TabItem {
   content: ReactNode
 }
 
-export function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }) {
-  const [activeId, setActiveId] = useState(tabs[0].id)
+interface TabsProps {
+  tabs: TabItem[]
+  label: string
+  activeId: string
+  onChange: (id: string) => void
+}
+
+export function Tabs({ tabs, label, activeId, onChange }: TabsProps) {
   const activeIndex = Math.max(
     0,
     tabs.findIndex((tab) => tab.id === activeId),
@@ -18,7 +24,7 @@ export function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }) {
     if (step === 0) return
     event.preventDefault()
     const next = tabs[(activeIndex + step + tabs.length) % tabs.length]
-    setActiveId(next.id)
+    onChange(next.id)
     document.getElementById(`aba-${next.id}`)?.focus()
   }
 
@@ -40,11 +46,11 @@ export function Tabs({ tabs, label }: { tabs: TabItem[]; label: string }) {
               aria-selected={selected}
               aria-controls={`painel-${tab.id}`}
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveId(tab.id)}
+              onClick={() => onChange(tab.id)}
               onKeyDown={handleKeyDown}
-              className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-700 ${
+              className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 ${
                 selected
-                  ? 'border-emerald-700 text-emerald-900'
+                  ? 'border-brand-600 text-brand-700'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >

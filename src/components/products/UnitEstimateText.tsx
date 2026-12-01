@@ -22,7 +22,7 @@ export function UnitEstimateText({ orders, context, sku, salePrice, unitCost }: 
   const source = estimate.basedOn === 'sales' ? 'pelas suas vendas' : 'pelas taxas cadastradas'
 
   return (
-    <p className={`text-sm font-medium ${loss ? 'text-red-700' : 'text-emerald-800'}`}>
+    <p className={`text-sm font-medium ${loss ? 'text-red-700' : 'text-brand-700'}`}>
       Em cada venda de {formatCurrency(salePrice)} {loss ? 'você perde' : 'sobram'} cerca de{' '}
       {formatCurrency(Math.abs(estimate.profit))} ({source}).
     </p>

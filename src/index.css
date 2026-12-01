@@ -1,60 +1,98 @@
 @import 'tailwindcss';
 
+@theme {
+  --color-brand-50: #eef0fe;
+  --color-brand-100: #e0e2fc;
+  --color-brand-200: #c7cbfa;
+  --color-brand-600: #4f56e5;
+  --color-brand-700: #3f45c4;
+  --color-brand-900: #2a2e86;
+}
+
+:root {
+  --chart-main: #4f56e5;
+  --chart-compare: #9ca3af;
+  --chart-cost: #d97706;
+  --chart-fee: #c026d3;
+  --chart-other: #9ca3af;
+  --chart-peak: #d97706;
+  --chart-loss: #dc2626;
+  --chart-grid: #e5e7eb;
+}
+
 body {
-  @apply bg-slate-50 text-slate-900 antialiased;
+  @apply bg-white text-slate-900 antialiased;
 }
 
 html.dark {
   color-scheme: dark;
 
-  --color-slate-50: #0b1220;
-  --color-slate-100: #1f2a40;
-  --color-slate-200: #2e3b53;
-  --color-slate-300: #475569;
-  --color-slate-600: #a9b6c9;
-  --color-slate-700: #cbd5e1;
-  --color-slate-800: #e2e8f0;
-  --color-slate-900: #f1f5f9;
+  --color-slate-50: #0b111e;
+  --color-slate-100: #121a29;
+  --color-slate-200: #1f2937;
+  --color-slate-300: #374151;
+  --color-slate-600: #8e99ab;
+  --color-slate-700: #b4bdcc;
+  --color-slate-800: #dde2ea;
+  --color-slate-900: #f3f4f6;
 
-  --color-emerald-50: #0c2a22;
-  --color-emerald-100: #10402f;
-  --color-emerald-900: #a7f3d0;
-  --color-emerald-950: #d1fae5;
+  --color-brand-50: #11153a;
+  --color-brand-100: #1e2254;
+  --color-brand-200: #2d3270;
+  --color-brand-600: #5a62ea;
+  --color-brand-700: #6f76f0;
+  --color-brand-900: #c7cbfa;
 
-  --color-amber-50: #2b210d;
-  --color-amber-100: #3d2e0c;
+  --color-green-50: #06231a;
+  --color-green-200: #0f4a34;
+  --color-green-800: #4ade80;
+
+  --color-amber-50: #231a08;
+  --color-amber-100: #33260a;
   --color-amber-800: #fcd34d;
   --color-amber-900: #fde68a;
   --color-amber-950: #fef3c7;
 
-  --color-red-50: #2e1519;
-  --color-red-100: #461a20;
+  --color-red-50: #260f13;
+  --color-red-100: #3a141a;
+  --color-red-200: #5b1f25;
   --color-red-300: #7f2a2a;
   --color-red-700: #fca5a5;
-  --color-red-800: #fecaca;
+  --color-red-800: #f87171;
   --color-red-900: #fecaca;
   --color-red-950: #fee2e2;
+
+  --chart-main: #6366f1;
+  --chart-compare: #4b5563;
+  --chart-fee: #d946ef;
+  --chart-other: #4b5563;
+  --chart-loss: #ef4444;
+  --chart-grid: #1a2231;
 }
 
+html.dark body,
 html.dark .bg-white {
-  background-color: #151f32;
+  background-color: #030712;
 }
 
-html.dark .text-emerald-800 {
-  color: #6ee7b7;
+html.dark .text-brand-700 {
+  color: #8b93f8;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: #6b7280 !important;
 }
 
 html.dark .recharts-cartesian-axis-tick-value {
-  fill: #cbd5e1 !important;
+  fill: #8e99ab !important;
 }
 
-html.dark .recharts-cartesian-grid line {
-  stroke: #334155;
+.recharts-cartesian-grid line {
+  stroke: var(--chart-grid);
 }
 
 html.dark .recharts-default-tooltip {
-  background-color: #151f32 !important;
-  border-color: #475569 !important;
-  color: #e2e8f0;
+  background-color: #0b111e !important;
+  border-color: #374151 !important;
+  color: #dde2ea;
 }
-

@@ -94,7 +94,7 @@ export function ImportPage() {
   return (
     <section className="flex max-w-3xl flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Analisar a minha loja</h1>
+        <h1 className="text-xl font-semibold">Analisar a minha loja</h1>
         <p className="mt-2 max-w-prose text-slate-600">
           Solte aqui o relatório que você baixou da Shopee. O resultado aparece na hora.
         </p>
@@ -108,14 +108,14 @@ export function ImportPage() {
         </p>
       )}
       {error && (
-        <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-900">
+        <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">
           {error}
         </p>
       )}
 
       {sheet ? (
         <>
-          <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">
+          <p role="alert" className="rounded-lg bg-amber-50 p-4 text-amber-900">
             Não reconheci tudo neste arquivo. Se for o relatório "Minha Renda", baixe de novo e tente outra vez. Se for
             outro relatório, aponte as colunas abaixo.
           </p>
@@ -130,7 +130,7 @@ export function ImportPage() {
             <li>Em Pedidos Completos, escolha o período e clique em Exportar.</li>
             <li>Abra a lista ao lado de Exportar e clique em Baixar.</li>
           </ol>
-          <Link to="/como-importar" className="mt-3 inline-block font-semibold text-emerald-800 underline">
+          <Link to="/como-importar" className="mt-3 inline-block font-semibold text-brand-700 underline">
             Ver com imagens
           </Link>
         </div>

@@ -4,7 +4,7 @@ Painel web que mostra o **lucro real** da loja de um MEI que vende em marketplac
 
 **Demonstração:** [lucro-claro-nshh.vercel.app](https://lucro-claro-nshh.vercel.app). Ela já abre com dados fictícios de uma loja (babuche, lip gloss, maquiagem infantil), então não precisa importar nada.
 
-![Tela inicial com o resumo do mês e o gráfico de vendas e lucro](docs/inicio.png)
+![Tela inicial com lucro, vendas, limite do MEI e gráficos do mês](docs/inicio.png)
 
 ## O problema
 
@@ -19,22 +19,22 @@ O projeto nasceu de uma necessidade real: sou vendedor MEI na Shopee e fazia ess
 
 ## A solução
 
-O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma em respostas diretas, como *"Você lucrou R$ 998,09 este mês, 15% a mais do que no mesmo período do mês passado"* e *"Faltam R$ 654,54 para bater sua meta"*.
+O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma em respostas diretas, como *"R$ 166,46 a mais do que em outubro"* e *"Faltam R$ 654,54 para bater sua meta"*.
 
 | Tela | O que responde |
 | --- | --- |
-| **Início** | Gráfico de vendas e lucro mês a mês, resumo do mês escolhido, produtos, metas e campeões |
+| **Início** | Lucro, vendas, para onde foi o dinheiro e limite do MEI; comparação dia a dia com outro mês, gráfico mês a mês, produtos, metas e campeões |
 | **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
 | **Produtos e custos** | Valor de compra e de venda de cada produto e versão, estimativa do que sobra por venda, custos extras e taxas |
-| **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, dias de pico e produtos |
+| **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, vendas dia a dia e produtos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
 
 ![Comparação entre dois meses, lado a lado](docs/comparar.png)
 ![Lucro por produto, com o produto que dá prejuízo destacado](docs/lucro-por-produto.png)
 
-Há um botão de **tema claro ou escuro** ao lado do logo. Na primeira visita o app segue a preferência do sistema.
+Há um botão de **tema claro ou escuro** no menu. Na primeira visita o app segue a preferência do sistema.
 
 ## Privacidade em primeiro lugar
 
@@ -87,7 +87,7 @@ npm run lint
 
 **Dinheiro em centavos, sempre inteiro.** Em JavaScript, `0.1 + 0.2` dá `0.30000000000000004`. Com inteiros, somar milhares de pedidos nunca "perde" centavos. Só converto para reais na hora de mostrar. Os custos do pedido são repartidos entre os itens pelo método do maior resto, para a soma dos itens sempre bater com o total.
 
-**Cálculos em funções puras e testadas.** Lucro, margem, metas, períodos, comparação, limite do MEI e as frases mostradas na tela ficam fora do React, em `src/services`. É onde um erro custa caro para o usuário, então são quase 200 testes cobrindo bordas como mês de 28 dias, dia 31 do DAS, base de comparação zero e meta batida com folga.
+**Cálculos em funções puras e testadas.** Lucro, margem, metas, períodos, comparação, limite do MEI e as frases mostradas na tela ficam fora do React, em `src/services`. É onde um erro custa caro para o usuário, então são mais de 200 testes cobrindo bordas como mês de 28 dias, dia 31 do DAS, base de comparação zero e meta batida com folga.
 
 **Datas como texto `aaaa-mm-dd`.** Evita que um pedido de 31/10 vire 30/10 por causa de fuso horário. A tela inicial compara o mês atual com o mesmo trecho do mês anterior, e a comparação de meses avisa quando um deles ainda pode estar incompleto.
 

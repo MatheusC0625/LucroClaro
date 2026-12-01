@@ -13,8 +13,8 @@ import type { ProductSummary } from '../../services/calculations/ranking'
 import { formatCurrency } from '../../services/format/currency'
 import { cardClass } from '../ui/styles'
 
-const GAIN_COLOR = '#047857'
-const LOSS_COLOR = '#b91c1c'
+const GAIN_COLOR = 'var(--chart-main)'
+const LOSS_COLOR = 'var(--chart-loss)'
 
 const shorten = (text: string, limit: number) => (text.length > limit ? `${text.slice(0, limit - 1)}…` : text)
 const chartLabel = (product: ProductSummary) =>
@@ -47,7 +47,7 @@ export function ProfitChart({ products }: { products: ProductSummary[] }) {
             <XAxis type="number" tickFormatter={formatAxis} tick={{ fontSize: 12 }} />
             <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} />
             <Tooltip formatter={(value) => formatCurrency(Math.round(Number(value) * 100))} />
-            <ReferenceLine x={0} stroke="#475569" />
+            <ReferenceLine x={0} stroke="var(--chart-compare)" />
             <Bar dataKey="lucro" name="Lucro">
               {data.map((row) => (
                 <Cell key={row.key} fill={row.lucro < 0 ? LOSS_COLOR : GAIN_COLOR} />

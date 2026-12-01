@@ -5,7 +5,7 @@ interface ProgressBarProps {
 }
 
 const toneClass = {
-  ok: 'bg-emerald-600',
+  ok: 'bg-brand-600',
   warning: 'bg-amber-500',
   danger: 'bg-red-600',
 }
@@ -20,7 +20,7 @@ export function ProgressBar({ ratio, label, tone = 'ok' }: ProgressBarProps) {
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={percent}
-      className="h-4 w-full overflow-hidden rounded-full bg-slate-200"
+      className="h-1.5 w-full overflow-hidden rounded-full bg-brand-100"
     >
       <div
         className={`h-full rounded-full ${toneClass[tone]} transition-[width]`}

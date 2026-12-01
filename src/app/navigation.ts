@@ -1,13 +1,22 @@
+import type { IconName } from '../components/ui/Icon'
+
 export interface NavItem {
   path: string
   label: string
+  icon: IconName
 }
 
 export const navItems: NavItem[] = [
-  { path: '/', label: 'Início' },
-  { path: '/importar', label: 'Importar' },
-  { path: '/produtos', label: 'Produtos e custos' },
-  { path: '/comparar', label: 'Comparar meses' },
-  { path: '/lucro-por-produto', label: 'Lucro por produto' },
-  { path: '/mei', label: 'Controle MEI' },
+  { path: '/', label: 'Início', icon: 'home' },
+  { path: '/importar', label: 'Importar', icon: 'upload' },
+  { path: '/produtos', label: 'Produtos e custos', icon: 'box' },
+  { path: '/comparar', label: 'Comparar meses', icon: 'compare' },
+  { path: '/lucro-por-produto', label: 'Lucro por produto', icon: 'list' },
+  { path: '/mei', label: 'Controle MEI', icon: 'shield' },
+]
+
+export const shortcuts: { path: string; label: string }[] = [
+  { path: '/como-importar', label: 'Exportar na Shopee' },
+  { path: '/produtos?aba=extras', label: 'Custos extras' },
+  { path: '/produtos?aba=taxas', label: 'Taxas da Shopee' },
 ]

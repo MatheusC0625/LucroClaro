@@ -12,7 +12,7 @@ export function PeriodPicker({ legend, idPrefix, value, onChange }: PeriodPicker
   const reversed = value.start !== '' && value.end !== '' && value.start > value.end
 
   return (
-    <fieldset className="rounded-xl bg-white p-4 shadow-sm">
+    <fieldset className="rounded-lg border border-slate-200 bg-white p-4">
       <legend className="px-1 font-semibold">{legend}</legend>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>

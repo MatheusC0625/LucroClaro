@@ -6,7 +6,7 @@ export function ImportTutorialPage() {
   return (
     <section className="flex max-w-3xl flex-col gap-8">
       <div>
-        <h1 className="text-2xl font-bold">Como importar as vendas da sua loja</h1>
+        <h1 className="text-xl font-semibold">Como importar as vendas da sua loja</h1>
         <p className="mt-2 max-w-prose text-slate-600">
           São duas partes: baixar o relatório na Shopee e enviar o arquivo aqui. Nas imagens do Lucro Claro, o relatório
           é um exemplo com dados inventados.
@@ -25,7 +25,7 @@ export function ImportTutorialPage() {
                 <h3 className="flex items-center gap-3 font-semibold">
                   <span
                     aria-hidden="true"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-sm font-bold text-white"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white"
                   >
                     {index + 1}
                   </span>
@@ -62,7 +62,7 @@ export function ImportTutorialPage() {
         </section>
       ))}
 
-      <div className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+      <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
         <p className="font-semibold">O que este relatório não traz</p>
         <ul className="mt-2 list-disc pl-5">
           <li>Pedidos que a Shopee ainda não pagou. Eles entram quando você baixar o relatório de novo.</li>

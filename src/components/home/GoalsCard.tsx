@@ -34,7 +34,7 @@ function GoalLine({
         <ProgressBar ratio={progress.ratio} label={title} />
       </div>
       <p className="mt-2 text-sm text-slate-700">{describeGoalAchieved(progress, metric)}</p>
-      <p className="text-sm font-medium text-emerald-900">{describeGoalStatus(progress)}</p>
+      <p className="text-sm font-medium text-brand-900">{describeGoalStatus(progress)}</p>
     </div>
   )
 }
@@ -86,7 +86,7 @@ export function GoalsCard({ goal, dailyGoal, monthlyGoal, onSave }: GoalsCardPro
                   <input
                     type="radio"
                     name="goal-metric"
-                    className="h-4 w-4 accent-emerald-700"
+                    className="h-4 w-4 accent-brand-600"
                     checked={goal.metric === option.value}
                     onChange={() => onSave({ ...goal, metric: option.value })}
                   />

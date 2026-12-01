@@ -12,10 +12,10 @@ import { formatPercent } from '../services/format/percent'
 const toneByLevel = { ok: 'ok', warning: 'warning', exceeded: 'danger', 'far-exceeded': 'danger' } as const
 
 const bannerByLevel = {
-  ok: 'bg-emerald-700 text-white',
-  warning: 'bg-amber-100 text-amber-950',
-  exceeded: 'bg-red-100 text-red-950',
-  'far-exceeded': 'bg-red-100 text-red-950',
+  ok: 'border-slate-200 bg-slate-50',
+  warning: 'border-amber-100 bg-amber-100 text-amber-950',
+  exceeded: 'border-red-100 bg-red-100 text-red-950',
+  'far-exceeded': 'border-red-100 bg-red-100 text-red-950',
 }
 
 export function MeiPage() {
@@ -28,7 +28,7 @@ export function MeiPage() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Controle MEI</h1>
+        <h1 className="text-xl font-semibold">Controle MEI</h1>
         <p className="mt-2 max-w-prose text-slate-600">
           Acompanhe quanto você já faturou no ano em relação ao limite do MEI e não esqueça do DAS.
         </p>
@@ -36,7 +36,7 @@ export function MeiPage() {
 
       <div
         role={needsAttention ? 'alert' : 'status'}
-        className={`rounded-xl p-6 text-xl font-bold leading-snug shadow-sm md:text-2xl ${bannerByLevel[summary.level]}`}
+        className={`rounded-lg border p-5 text-lg font-semibold leading-snug ${bannerByLevel[summary.level]}`}
       >
         <AnimatedSentence text={describeMeiStatus(summary)} />
       </div>

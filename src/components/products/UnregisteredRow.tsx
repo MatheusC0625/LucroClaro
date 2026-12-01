@@ -29,7 +29,7 @@ export function UnregisteredRow({ item, onSave }: UnregisteredRowProps) {
     <li>
       <form
         onSubmit={handleSubmit}
-        className="flex flex-col gap-3 rounded-xl bg-amber-50 p-4"
+        className="flex flex-col gap-3 rounded-lg bg-amber-50 p-4"
       >
         <div>
           <p className="font-medium">{item.name}</p>

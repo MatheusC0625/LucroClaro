@@ -118,7 +118,7 @@ export function FeesTab({ feeSettings, onSave, onDelete }: FeesTabProps) {
       </p>
 
       {feeSettings.length === 0 ? (
-        <p role="status" className="max-w-prose rounded-xl bg-amber-50 p-4 text-amber-900">
+        <p role="status" className="max-w-prose rounded-lg bg-amber-50 p-4 text-amber-900">
           Nenhuma taxa cadastrada. Sem elas, o lucro estimado não desconta a
           comissão da Shopee e aparece maior do que é.
         </p>
@@ -134,7 +134,7 @@ export function FeesTab({ feeSettings, onSave, onDelete }: FeesTabProps) {
                   Valem a partir de {formatDate(fees.effectiveFrom)}
                 </p>
                 {current?.effectiveFrom === fees.effectiveFrom && (
-                  <p className="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-900">
+                  <p className="mt-1 inline-block rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-900">
                     Em vigor hoje
                   </p>
                 )}

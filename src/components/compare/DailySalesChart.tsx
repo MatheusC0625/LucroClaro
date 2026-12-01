@@ -4,8 +4,8 @@ import { formatCurrency } from '../../services/format/currency'
 import { formatDate } from '../../services/format/date'
 import { formatMonth } from '../../services/format/monthMessages'
 
-const DAY_COLOR = '#1baf7a'
-const PEAK_COLOR = '#f59e0b'
+const DAY_COLOR = 'var(--chart-main)'
+const PEAK_COLOR = 'var(--chart-peak)'
 
 const countOrders = (orders: number) => `${orders} ${orders === 1 ? 'pedido' : 'pedidos'}`
 

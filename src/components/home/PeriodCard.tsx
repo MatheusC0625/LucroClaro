@@ -24,7 +24,7 @@ export function PeriodCard({ title, subtitle, summary }: PeriodCardProps) {
           <p className="mt-4 text-sm text-slate-600">
             {lost ? 'Prejuízo' : 'Sobrou de lucro'}
           </p>
-          <p className={`text-3xl font-bold ${lost ? 'text-red-700' : 'text-emerald-800'}`}>
+          <p className={`text-3xl font-bold ${lost ? 'text-red-700' : ''}`}>
             {formatCurrency(Math.abs(summary.profit))}
           </p>
           <p className="mt-2 text-sm text-slate-700">

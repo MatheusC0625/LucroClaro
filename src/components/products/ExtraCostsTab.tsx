@@ -120,7 +120,7 @@ export function ExtraCostsTab({ extraCosts, onSave, onDelete }: ExtraCostsTabPro
               <label className="flex items-center gap-2 py-2 text-sm font-medium">
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-emerald-700"
+                  className="h-5 w-5 accent-brand-600"
                   checked={cost.active}
                   onChange={(event) => onSave({ ...cost, active: event.target.checked })}
                 />

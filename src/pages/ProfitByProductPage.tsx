@@ -48,7 +48,7 @@ export function ProfitByProductPage() {
   return (
     <section className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-bold">Lucro por produto</h1>
+        <h1 className="text-xl font-semibold">Lucro por produto</h1>
         <p className="mt-2 max-w-prose text-slate-600">
           Descubra quais produtos deixam dinheiro no seu bolso e quais estão dando prejuízo.
         </p>
@@ -63,9 +63,9 @@ export function ProfitByProductPage() {
                 type="button"
                 aria-pressed={presetId === option.id}
                 onClick={() => setPresetId(option.id)}
-                className={`rounded-full border px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                className={`rounded-full border px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600 ${
                   presetId === option.id
-                    ? 'border-emerald-700 bg-emerald-700 text-white'
+                    ? 'border-brand-600 bg-brand-600 text-white'
                     : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
                 }`}
               >
@@ -96,8 +96,8 @@ export function ProfitByProductPage() {
         <>
           <p
             role="status"
-            className={`rounded-xl p-5 text-lg font-semibold ${
-              result.losers.length > 0 ? 'bg-red-50 text-red-900' : 'bg-emerald-700 text-white'
+            className={`rounded-lg border p-5 text-lg font-semibold ${
+              result.losers.length > 0 ? 'border-red-200 bg-red-50 text-red-900' : 'border-slate-200 bg-slate-50'
             }`}
           >
             {describeProductOverview(result.products, result.losers)}

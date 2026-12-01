@@ -24,8 +24,8 @@ export function FileDropzone({ onFile, disabled }: FileDropzoneProps) {
       }}
       onDragLeave={() => setDragging(false)}
       onDrop={handleDrop}
-      className={`flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-8 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-emerald-700 ${
-        dragging ? 'border-emerald-700 bg-emerald-50' : 'border-slate-300 bg-white hover:bg-slate-50'
+      className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border-2 border-dashed p-8 text-center focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand-600 ${
+        dragging ? 'border-brand-600 bg-brand-50' : 'border-slate-300 bg-white hover:bg-slate-50'
       }`}
     >
       <span className="text-lg font-semibold">Arraste o relatório aqui ou clique para escolher</span>

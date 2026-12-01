@@ -1,11 +1,13 @@
 import type { CostContext } from '../../services/calculations/profit'
 import type { ProductSummary } from '../../services/calculations/ranking'
 import { formatCurrency } from '../../services/format/currency'
+import { productLabel } from '../../services/format/productMessages'
 import type { Order } from '../../types/order'
 import type { Product } from '../../types/product'
 import { VersionEditor } from '../products/VersionEditor'
 import { AnimatedMoney } from '../ui/AnimatedMoney'
-import { secondaryButtonClass } from '../ui/styles'
+import { ProgressBar } from '../ui/ProgressBar'
+import { linkClass } from '../ui/styles'
 
 interface ProductResultsProps {
   products: ProductSummary[]
@@ -20,31 +22,41 @@ function ResultRow({ product, hasCost }: { product: ProductSummary; hasCost: boo
   const loss = hasCost && product.profit < 0
 
   return (
-    <div className={`flex items-center justify-between gap-4 p-4 ${loss ? 'bg-red-50' : ''}`}>
-      <div className="min-w-0">
-        <p className="font-medium">{product.name}</p>
-        {product.versionName && (
-          <p className="mt-1 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-sm font-semibold text-slate-800">
-            {product.versionName}
-          </p>
-        )}
-        <p className="text-sm text-slate-600">
-          {product.unitsSold} {product.unitsSold === 1 ? 'vendido' : 'vendidos'} · {formatCurrency(product.revenue)} em
-          vendas
-        </p>
-      </div>
-      <div className="shrink-0 text-right">
-        {hasCost ? (
-          <>
-            <p className="text-xs text-slate-600">{loss ? 'Prejuízo' : 'Lucro'}</p>
-            <p className={`whitespace-nowrap text-lg font-bold ${loss ? 'text-red-700' : 'text-emerald-800'}`}>
-              <AnimatedMoney cents={Math.abs(product.profit)} />
+    <div className="py-4">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-sm font-medium">{product.name}</p>
+          {product.versionName && (
+            <p className="mt-1 inline-block rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800">
+              {product.versionName}
             </p>
-          </>
+          )}
+        </div>
+        {hasCost ? (
+          <p className="shrink-0 text-right">
+            <span className="block text-xs text-slate-600">{loss ? 'Prejuízo' : 'Lucro'}</span>
+            <span className={`whitespace-nowrap font-semibold ${loss ? 'text-red-700' : ''}`}>
+              <AnimatedMoney cents={Math.abs(product.profit)} />
+            </span>
+          </p>
         ) : (
-          <p className="text-sm font-semibold text-amber-800">Falta o valor de compra</p>
+          <p className="shrink-0 text-sm font-semibold text-amber-800">Falta o valor de compra</p>
         )}
       </div>
+      {hasCost && !loss && product.revenue > 0 && (
+        <div className="mt-2">
+          <ProgressBar
+            ratio={product.profit / product.revenue}
+            label={`Quanto das vendas de ${productLabel(product)} virou lucro`}
+          />
+        </div>
+      )}
+      <p className="mt-1.5 flex justify-between gap-3 text-xs text-slate-600">
+        <span>
+          {product.unitsSold} {product.unitsSold === 1 ? 'vendido' : 'vendidos'}
+        </span>
+        <span>{formatCurrency(product.revenue)} em vendas</span>
+      </p>
     </div>
   )
 }
@@ -63,22 +75,22 @@ export function ProductResults({
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="divide-y divide-slate-200 border-y border-slate-200">
       {[...groups].map(([sku, rows]) => {
         const registered = context.products.find((product) => product.sku === sku)
         const open = openSku === sku
         return (
-          <li key={sku} id={`produto-${sku}`} className="overflow-hidden rounded-xl bg-white shadow-sm">
-            <div className="divide-y divide-slate-100">
+          <li key={sku} id={`produto-${sku}`} className="pb-3">
+            <div>
               {rows.map((row) => (
                 <ResultRow key={row.key} product={row} hasCost={registered !== undefined} />
               ))}
             </div>
-            <div className="flex flex-col gap-3 border-t border-slate-100 p-3">
+            <div className="flex flex-col gap-3">
               <div>
                 <button
                   type="button"
-                  className={secondaryButtonClass}
+                  className={`text-sm ${linkClass}`}
                   aria-expanded={open}
                   onClick={() => onToggle(open ? null : sku)}
                 >
