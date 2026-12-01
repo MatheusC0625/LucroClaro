@@ -10,7 +10,7 @@ import { describeDas, describeMeiStatus } from '../services/format/meiMessages'
 import { formatPercent } from '../services/format/percent'
 import { PageHeader } from '../components/ui/PageHeader'
 
-const toneByLevel = { ok: 'ok', warning: 'warning', exceeded: 'danger', 'far-exceeded': 'danger' } as const
+const toneByLevel = { ok: 'neutral', warning: 'warning', exceeded: 'danger', 'far-exceeded': 'danger' } as const
 
 const bannerByLevel = {
   ok: 'border-slate-200 bg-slate-50',

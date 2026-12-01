@@ -65,7 +65,7 @@ export function ProductItem({ product, orders, context, onSave }: ProductItemPro
           aria-expanded={open}
           onClick={() => setOpen((current) => !current)}
         >
-          {open ? 'Fechar versões' : versionCount > 0 ? `Ver versões (${versionCount})` : 'Tem versões diferentes?'}
+          {open ? 'Fechar versões' : versionCount > 0 ? `Ver versões (${versionCount})` : 'Separar versões com preços diferentes'}
         </button>
       </div>
       {open && (

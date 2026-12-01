@@ -98,7 +98,7 @@ export function ProductResults({
                     ? 'Fechar versões'
                     : registered?.versions?.length
                       ? 'Editar versões'
-                      : 'Tem versões diferentes?'}
+                      : 'Separar versões com preços diferentes'}
                 </button>
               </div>
               {open && (

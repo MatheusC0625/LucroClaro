@@ -1,5 +1,7 @@
 import type { GoalMetric } from '../../types/goal'
 import type { Cents } from '../../types/money'
+import type { ISODate } from '../../types/period'
+import { lastDayOfMonth } from '../format/date'
 import type { ProfitSummary } from './profit'
 
 export interface GoalProgress {
@@ -29,4 +31,26 @@ export function calculateGoalProgress(
 
 export function pickGoalMetric(summary: ProfitSummary, metric: GoalMetric): Cents {
   return metric === 'revenue' ? summary.revenue : summary.profit
+}
+
+export interface GoalPace {
+  expected: Cents
+  expectedRatio: number
+  status: 'on-track' | 'within-today' | 'behind'
+}
+
+export function calculateMonthlyPace(progress: GoalProgress, today: ISODate): GoalPace {
+  const day = Number(today.slice(8, 10))
+  const days = Number(lastDayOfMonth(today).slice(8, 10))
+  const expectedBy = (count: number) => Math.round((progress.target * count) / days)
+  const expected = expectedBy(day)
+
+  const status =
+    progress.achieved >= expected
+      ? 'on-track'
+      : progress.achieved >= expectedBy(day - 1)
+        ? 'within-today'
+        : 'behind'
+
+  return { expected, expectedRatio: day / days, status }
 }

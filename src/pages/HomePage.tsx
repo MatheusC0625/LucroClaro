@@ -21,7 +21,11 @@ import {
 import { useDataMode } from '../hooks/useDataMode'
 import { useHomeData } from '../hooks/useHomeData'
 import { findUnregisteredProducts } from '../services/calculations/catalog'
-import { summarizeComparisonMonth } from '../services/calculations/monthComparison'
+import {
+  isTooEarlyToCompare,
+  MIN_DAYS_TO_COMPARE,
+  summarizeComparisonMonth,
+} from '../services/calculations/monthComparison'
 import { buildMonthlySeries } from '../services/calculations/monthlySeries'
 import {
   buildMonthReport,
@@ -77,6 +81,7 @@ export function HomePage() {
   const base = baseMonth === null ? null : summarizeComparisonMonth(orders, context, selected, baseMonth, today)
   const series = buildMonthlySeries(orders, context)
   const isCurrentMonth = selected === today.slice(0, 7)
+  const tooEarly = isTooEarlyToCompare(selected, today)
 
   const comparison: ProfitComparison | null =
     baseMonth !== null && base !== null && base.orderCount > 0 && base.unknownCostSkus.length === 0
@@ -129,7 +134,12 @@ export function HomePage() {
             </p>
           ) : (
             <>
-              {comparison && (
+              {comparison && tooEarly && (
+                <p className="text-sm text-slate-700">
+                  O mês acabou de começar. A comparação aparece a partir do dia {MIN_DAYS_TO_COMPARE}.
+                </p>
+              )}
+              {comparison && !tooEarly && (
                 <p className={`text-sm font-medium ${difference < 0 ? 'text-red-800' : 'text-green-800'}`}>
                   {difference !== 0 && <span aria-hidden="true">{difference > 0 ? '↑ ' : '↓ '}</span>}
                   {describeProfitChange(report.summary.profit, comparison)}
@@ -162,8 +172,8 @@ export function HomePage() {
             Quanto você pagou em cada produto?
           </h2>
           <p className="mt-1 text-sm text-slate-700">
-            Você só precisa informar uma vez. Se o produto tem versões com preços diferentes, use "Tem versões
-            diferentes?" na lista de produtos.
+            Você só precisa informar uma vez. Se o produto tem versões com preços diferentes, use "Separar versões com preços diferentes" na
+            lista de produtos.
           </p>
           <ul className="mt-3 flex flex-col gap-3">
             {unregistered.map((item) => (
@@ -173,7 +183,12 @@ export function HomePage() {
         </section>
       )}
 
-      <MonthlyChart series={series} selected={selected} onSelect={setChosen} />
+      <MonthlyChart
+        series={series}
+        selected={selected}
+        currentMonth={today.slice(0, 7)}
+        onSelect={setChosen}
+      />
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-8">
         <section aria-labelledby="inicio-produtos" className="flex flex-col gap-3">
@@ -204,12 +219,19 @@ export function HomePage() {
             </div>
           )}
 
-          <GoalsCard goal={goal} dailyGoal={summary.dailyGoal} monthlyGoal={summary.monthlyGoal} onSave={saveGoal} />
+          <GoalsCard
+            goal={goal}
+            dailyGoal={summary.dailyGoal}
+            monthlyGoal={summary.monthlyGoal}
+            today={today}
+            importedData={importedData}
+            onSave={saveGoal}
+          />
         </div>
       </div>
 
       {(report.summary.estimatedOrderCount > 0 || notice?.quantityAssumed || (notice?.warnings.length ?? 0) > 0) && (
-        <ul className="flex flex-col gap-1 text-sm text-slate-600">
+        <ul className="flex flex-col gap-1 text-sm text-slate-700">
           {report.summary.estimatedOrderCount > 0 && (
             <li>
               O lucro de {report.summary.estimatedOrderCount} pedidos do mês é uma estimativa feita com as taxas

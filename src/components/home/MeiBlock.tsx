@@ -7,7 +7,7 @@ import { ProgressBar } from '../ui/ProgressBar'
 import { linkClass } from '../ui/styles'
 import { StatBlock } from './StatBlock'
 
-const toneByLevel = { ok: 'ok', warning: 'warning', exceeded: 'danger', 'far-exceeded': 'danger' } as const
+const toneByLevel = { ok: 'neutral', warning: 'warning', exceeded: 'danger', 'far-exceeded': 'danger' } as const
 
 export function MeiBlock() {
   const { today, summary } = useMeiData()

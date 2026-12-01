@@ -1,6 +1,28 @@
 import { describe, expect, it } from 'vitest'
-import { calculateGoalProgress, pickGoalMetric } from './goals'
+import { calculateGoalProgress, calculateMonthlyPace, pickGoalMetric } from './goals'
 import type { ProfitSummary } from './profit'
+
+describe('calculateMonthlyPace', () => {
+  const pace = (achieved: number, today: string) =>
+    calculateMonthlyPace(calculateGoalProgress(achieved, 310000)!, today)
+
+  it('calcula o esperado até o dia de hoje', () => {
+    expect(pace(0, '2026-12-10')).toMatchObject({ expected: 100000, expectedRatio: 10 / 31 })
+  })
+
+  it('está no ritmo quando já alcançou o esperado', () => {
+    expect(pace(100000, '2026-12-10').status).toBe('on-track')
+  })
+
+  it('não cobra o dia de hoje antes de ele acabar', () => {
+    expect(pace(90000, '2026-12-10').status).toBe('within-today')
+    expect(pace(0, '2026-12-01').status).toBe('within-today')
+  })
+
+  it('avisa quando está abaixo do ritmo', () => {
+    expect(pace(89999, '2026-12-10').status).toBe('behind')
+  })
+})
 
 describe('calculateGoalProgress', () => {
   it('mostra quanto falta para bater a meta', () => {

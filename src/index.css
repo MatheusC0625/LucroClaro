@@ -22,8 +22,8 @@
   --color-slate-100: #e9e7e0;
   --color-slate-200: #e2e0d8;
   --color-slate-300: #cbc8bd;
-  --color-slate-600: #68665c;
-  --color-slate-700: #4f4d44;
+  --color-slate-600: #504e45;
+  --color-slate-700: #3b3a32;
   --color-slate-800: #38362e;
   --color-slate-900: #26251e;
 }
@@ -36,7 +36,7 @@
   --chart-peak: #6b2410;
   --chart-loss: #9f1239;
   --chart-grid: #e2e0d8;
-  --chart-tick: #68665c;
+  --chart-tick: #504e45;
 }
 
 body {
@@ -63,8 +63,8 @@ html.dark {
   --color-slate-100: #262626;
   --color-slate-200: #2a2a2a;
   --color-slate-300: #404040;
-  --color-slate-600: #a1a1a1;
-  --color-slate-700: #c4c4c4;
+  --color-slate-600: #c2c2c2;
+  --color-slate-700: #d9d9d9;
   --color-slate-800: #e5e5e5;
   --color-slate-900: #fafafa;
 
@@ -99,7 +99,7 @@ html.dark {
   --chart-peak: #22c55e;
   --chart-loss: #ef4444;
   --chart-grid: #262626;
-  --chart-tick: #8a8a8a;
+  --chart-tick: #b4b4b4;
 }
 
 html.dark .app-link {

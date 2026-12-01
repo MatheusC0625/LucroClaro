@@ -16,6 +16,7 @@ interface ChartRow extends MonthPoint {
   label: string
   sales: number
   gain: number | undefined
+  partial: boolean
 }
 
 function ChartTooltip({ row }: { row: ChartRow | undefined }) {
@@ -25,7 +26,10 @@ function ChartTooltip({ row }: { row: ChartRow | undefined }) {
   return (
     <div className="min-w-48 rounded-lg border border-slate-200 bg-surface text-sm shadow-md">
       <div className="flex justify-between gap-4 border-b border-slate-200 px-3 py-2">
-        <span className="font-semibold">{formatMonth(row.month)}</span>
+        <span className="font-semibold">
+          {formatMonth(row.month)}
+          {row.partial && ' (parcial)'}
+        </span>
         <span className="text-slate-600">
           {row.orders} {row.orders === 1 ? 'pedido' : 'pedidos'}
         </span>
@@ -57,19 +61,51 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   )
 }
 
+interface MonthTickProps {
+  x: number | string
+  y: number | string
+  label: string
+  partial: boolean
+}
+
+function MonthTick({ x, y, label, partial }: MonthTickProps) {
+  return (
+    <text x={x} y={y} textAnchor="middle" fontSize={12} className="recharts-cartesian-axis-tick-value">
+      <tspan x={x} dy="0.9em">
+        {label}
+      </tspan>
+      {partial && (
+        <tspan x={x} dy="1.2em">
+          parcial
+        </tspan>
+      )}
+    </text>
+  )
+}
+
+function barStyle(row: ChartRow, color: string, selected: Month) {
+  if (row.partial) {
+    return { fill: color, fillOpacity: 0.3, stroke: color, strokeWidth: 1.5, strokeDasharray: '4 3' }
+  }
+  return { fill: color, fillOpacity: row.month === selected ? 1 : 0.65 }
+}
+
 interface MonthlyChartProps {
   series: MonthPoint[]
   selected: Month
+  currentMonth: Month
   onSelect: (month: Month) => void
 }
 
-export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) {
+export function MonthlyChart({ series, selected, currentMonth, onSelect }: MonthlyChartProps) {
   const data: ChartRow[] = series.map((point) => ({
     ...point,
     label: formatShortMonth(point.month),
     sales: point.revenue / 100,
     gain: point.profit === null ? undefined : point.profit / 100,
+    partial: point.month === currentMonth,
   }))
+  const partialLabel = data.find((row) => row.partial)?.label
   const hasLoss = series.some((point) => point.profit !== null && point.profit < 0)
 
   return (
@@ -83,6 +119,12 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
             <LegendItem color={SALES_COLOR} label="Vendas" />
             <LegendItem color={PROFIT_COLOR} label="Lucro" />
             {hasLoss && <LegendItem color={LOSS_COLOR} label="Prejuízo" />}
+            {partialLabel && (
+              <span className="flex items-center gap-2">
+                <span aria-hidden="true" className="h-3 w-3 rounded-sm border border-dashed border-slate-700" />
+                Mês parcial (ainda em andamento)
+              </span>
+            )}
           </div>
         </div>
         <div className="w-full sm:w-56">
@@ -124,7 +166,14 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
             }}
           >
             <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="label" tick={{ fontSize: 12 }} tickLine={false} />
+            <XAxis
+              dataKey="label"
+              height={partialLabel ? 40 : 30}
+              tickLine={false}
+              tick={({ x, y, payload }) => (
+                <MonthTick x={x} y={y} label={String(payload.value)} partial={payload.value === partialLabel} />
+              )}
+            />
             <YAxis tickFormatter={formatAxis} width={80} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
             <ReferenceLine y={0} stroke="var(--chart-compare)" />
             <Tooltip
@@ -135,15 +184,14 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
             />
             <Bar dataKey="sales" fill={SALES_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]}>
               {data.map((row) => (
-                <Cell key={row.month} fillOpacity={row.month === selected ? 1 : 0.65} />
+                <Cell key={row.month} {...barStyle(row, SALES_COLOR, selected)} />
               ))}
             </Bar>
             <Bar dataKey="gain" fill={PROFIT_COLOR} maxBarSize={24} radius={[4, 4, 0, 0]}>
               {data.map((row) => (
                 <Cell
                   key={row.month}
-                  fill={(row.gain ?? 0) < 0 ? LOSS_COLOR : PROFIT_COLOR}
-                  fillOpacity={row.month === selected ? 1 : 0.65}
+                  {...barStyle(row, (row.gain ?? 0) < 0 ? LOSS_COLOR : PROFIT_COLOR, selected)}
                 />
               ))}
             </Bar>
@@ -163,7 +211,10 @@ export function MonthlyChart({ series, selected, onSelect }: MonthlyChartProps) 
         <tbody>
           {series.map((point) => (
             <tr key={point.month}>
-              <th scope="row">{formatMonth(point.month)}</th>
+              <th scope="row">
+                {formatMonth(point.month)}
+                {point.month === currentMonth && ' (parcial)'}
+              </th>
               <td>{formatCurrency(point.revenue)}</td>
               <td>{point.profit === null ? 'Falta valor de compra' : formatCurrency(point.profit)}</td>
             </tr>

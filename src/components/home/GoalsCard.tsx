@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import type { GoalProgress } from '../../services/calculations/goals'
-import { describeGoalAchieved, describeGoalStatus } from '../../services/format/homeMessages'
+import { calculateMonthlyPace, type GoalPace, type GoalProgress } from '../../services/calculations/goals'
+import { describeGoalAchieved, describeGoalStatus, describeMonthlyPace } from '../../services/format/homeMessages'
 import type { Goal, GoalMetric } from '../../types/goal'
+import type { ISODate } from '../../types/period'
 import { MoneyInput } from '../ui/fields'
 import { ProgressBar } from '../ui/ProgressBar'
 import { cardClass, secondaryButtonClass } from '../ui/styles'
@@ -10,6 +11,8 @@ interface GoalsCardProps {
   goal: Goal
   dailyGoal: GoalProgress | null
   monthlyGoal: GoalProgress | null
+  today: ISODate
+  importedData: boolean
   onSave: (goal: Goal) => void
 }
 
@@ -17,10 +20,14 @@ function GoalLine({
   title,
   progress,
   metric,
+  pace,
+  importedData = false,
 }: {
   title: string
   progress: GoalProgress
   metric: GoalMetric
+  pace?: GoalPace | null
+  importedData?: boolean
 }) {
   return (
     <div>
@@ -31,10 +38,18 @@ function GoalLine({
         </span>
       </div>
       <div className="mt-2">
-        <ProgressBar ratio={progress.ratio} label={title} />
+        <ProgressBar ratio={progress.ratio} label={title} marker={pace?.expectedRatio} />
       </div>
       <p className="mt-2 text-sm text-slate-700">{describeGoalAchieved(progress, metric)}</p>
       <p className="text-sm font-medium text-brand-900">{describeGoalStatus(progress)}</p>
+      {pace && (
+        <p className={`mt-2 text-sm font-medium ${pace.status === 'behind' ? 'text-amber-800' : ''}`}>
+          {describeMonthlyPace(pace)}
+        </p>
+      )}
+      {pace?.status === 'behind' && importedData && (
+        <p className="mt-1 text-sm text-slate-700">Vendas recentes podem ainda não estar no relatório da Shopee.</p>
+      )}
     </div>
   )
 }
@@ -44,7 +59,7 @@ const metricOptions: { value: GoalMetric; label: string }[] = [
   { value: 'profit', label: 'Lucro (quanto sobrou)' },
 ]
 
-export function GoalsCard({ goal, dailyGoal, monthlyGoal, onSave }: GoalsCardProps) {
+export function GoalsCard({ goal, dailyGoal, monthlyGoal, today, importedData, onSave }: GoalsCardProps) {
   const [editing, setEditing] = useState(false)
   const hasGoals = dailyGoal !== null || monthlyGoal !== null
 
@@ -72,7 +87,15 @@ export function GoalsCard({ goal, dailyGoal, monthlyGoal, onSave }: GoalsCardPro
       {hasGoals && (
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           {dailyGoal && <GoalLine title="Meta de hoje" progress={dailyGoal} metric={goal.metric} />}
-          {monthlyGoal && <GoalLine title="Meta do mês" progress={monthlyGoal} metric={goal.metric} />}
+          {monthlyGoal && (
+            <GoalLine
+              title="Meta do mês"
+              progress={monthlyGoal}
+              metric={goal.metric}
+              pace={monthlyGoal.reached ? null : calculateMonthlyPace(monthlyGoal, today)}
+              importedData={importedData}
+            />
+          )}
         </div>
       )}
 

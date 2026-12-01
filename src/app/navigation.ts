@@ -16,7 +16,7 @@ export const navItems: NavItem[] = [
 ]
 
 export const shortcuts: NavItem[] = [
-  { path: '/como-importar', label: 'Exportar na Shopee', icon: 'link' },
-  { path: '/produtos?aba=extras', label: 'Custos extras', icon: 'link' },
-  { path: '/produtos?aba=taxas', label: 'Taxas da Shopee', icon: 'link' },
+  { path: '/como-importar', label: 'Exportar na Shopee', icon: 'help' },
+  { path: '/produtos?aba=extras', label: 'Custos extras', icon: 'tag' },
+  { path: '/produtos?aba=taxas', label: 'Taxas da Shopee', icon: 'percent' },
 ]

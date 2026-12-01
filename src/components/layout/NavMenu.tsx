@@ -35,7 +35,10 @@ export function NavMenu({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Principal" className="flex flex-col gap-4">
       {renderList(navItems)}
-      <div className="border-t border-slate-200 pt-4">{renderList(shortcuts)}</div>
+      <div className="border-t border-slate-200 pt-4">
+        <p className="px-3 pb-2 text-xs font-semibold text-slate-600">Ajuda e configurações</p>
+        {renderList(shortcuts)}
+      </div>
     </nav>
   )
 }
