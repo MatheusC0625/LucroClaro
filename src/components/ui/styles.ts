@@ -9,13 +9,13 @@ export const secondaryButtonClass = `rounded-lg border border-slate-200 bg-surfa
 
 export const dangerButtonClass = `rounded-lg border border-red-300 bg-surface px-3 py-2 text-sm font-medium text-red-800 hover:bg-red-50 ${focusClass}`
 
-export const cardClass = 'rounded-lg border border-slate-200 bg-card p-4 md:p-5'
+export const cardClass = 'rounded-xl border border-slate-200 bg-card p-4 md:p-5'
 
-export const pageTitleClass = 'text-3xl font-normal tracking-tight md:text-4xl'
+export const pageTitleClass = 'text-2xl font-bold tracking-tight md:text-3xl'
 
 export const leadClass = 'max-w-prose text-slate-600'
 
-export const sectionTitleClass = 'text-2xl font-normal tracking-tight'
+export const sectionTitleClass = 'text-base font-semibold'
 
 export const noticeClass = 'rounded-lg border border-slate-200 bg-slate-50 p-5 text-lg font-semibold leading-snug'
 

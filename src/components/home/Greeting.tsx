@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useUserName } from '../../hooks/useUserName'
 import { describeGreeting } from '../../services/format/greeting'
 import { Icon } from '../ui/Icon'
 import {
@@ -10,27 +11,8 @@ import {
   secondaryButtonClass,
 } from '../ui/styles'
 
-const STORAGE_KEY = 'lucro-claro-name'
-
-function readName(): string {
-  try {
-    return localStorage.getItem(STORAGE_KEY) ?? ''
-  } catch {
-    return ''
-  }
-}
-
-function storeName(name: string) {
-  try {
-    if (name === '') localStorage.removeItem(STORAGE_KEY)
-    else localStorage.setItem(STORAGE_KEY, name)
-  } catch {
-    return
-  }
-}
-
 export function Greeting() {
-  const [name, setName] = useState(readName)
+  const [name, saveName] = useUserName()
   const [draft, setDraft] = useState<string | null>(null)
   const [now] = useState(() => new Date())
   const { text } = describeGreeting(now, name)
@@ -38,9 +20,7 @@ export function Greeting() {
 
   function save(event: FormEvent) {
     event.preventDefault()
-    const next = (draft ?? '').trim()
-    storeName(next)
-    setName(next)
+    saveName((draft ?? '').trim())
     setDraft(null)
   }
 

@@ -11,13 +11,13 @@ export function StatBlock({ title, icon, children }: StatBlockProps) {
   return (
     <section
       aria-label={title}
-      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-card transition duration-300 ease-out hover:border-slate-300 hover:shadow-xl motion-safe:hover:-translate-y-1"
+      className="flex min-w-0 flex-col gap-2 rounded-xl border border-slate-200 bg-card p-5 transition duration-300 ease-out hover:border-slate-300 hover:shadow-xl motion-safe:hover:-translate-y-1"
     >
-      <div className="flex min-h-12 items-center gap-2 border-b border-slate-200 px-4">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-medium">{title}</h2>
         <Icon name={icon} className="h-4 w-4 text-slate-600" />
-        <h3 className="text-sm font-semibold">{title}</h3>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">{children}</div>
+      {children}
     </section>
   )
 }

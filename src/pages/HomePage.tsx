@@ -11,8 +11,10 @@ import { PeriodCard } from '../components/home/PeriodCard'
 import { StatBlock } from '../components/home/StatBlock'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
 import { AnimatedMoney } from '../components/ui/AnimatedMoney'
+import { Tabs } from '../components/ui/Tabs'
 import {
   cardClass,
+  inputClass,
   linkClass,
   primaryButtonClass,
   secondaryButtonClass,
@@ -47,6 +49,7 @@ export function HomePage() {
   const { isDemo, setMode } = useDataMode()
   const [chosen, setChosen] = useState<Month | null>(null)
   const [openSku, setOpenSku] = useState<string | null>(null)
+  const [tab, setTab] = useState('geral')
 
   if (!summary || hasOrders === null) {
     return <p className="text-slate-600">Carregando...</p>
@@ -105,75 +108,19 @@ export function HomePage() {
 
   const difference = comparison ? report.summary.profit - comparison.profit : 0
 
-  return (
-    <section className="flex flex-col gap-10">
-      <div>
-        <Greeting />
-        {notice && (
-          <p role="status" className="mt-2 text-sm font-medium text-brand-700">
-            Arquivo importado: {notice.added} {notice.added === 1 ? 'pedido novo' : 'pedidos novos'}
-            {notice.updated > 0 && ` e ${notice.updated} que já estavam guardados`}.
-          </p>
-        )}
-      </div>
+  const discounts = waitingForCosts ? shopeeKept : report.summary.revenue - report.summary.profit
+  const orderWord = report.summary.orderCount === 1 ? 'pedido' : 'pedidos'
 
-      <section aria-labelledby="inicio-resumo">
-        <h2 id="inicio-resumo" className={sectionTitleClass}>
-          Resumo de {formatMonth(selected)}
-        </h2>
-        {warning && <p className="mt-1 text-sm text-slate-600">{warning}</p>}
-        <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-4">
-        <StatBlock title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'} icon="box">
-          <p className={`text-3xl font-semibold ${loss ? 'text-red-700' : ''}`}>
-            <AnimatedMoney cents={headline} />
-          </p>
-          {waitingForCosts ? (
-            <p className="text-sm text-slate-700">
-              Informe o valor de compra {missing === 1 ? 'do produto' : `dos ${missing} produtos`} abaixo para ver o
-              lucro.
-            </p>
-          ) : (
-            <>
-              {comparison && tooEarly && (
-                <p className="text-sm text-slate-700">
-                  O mês acabou de começar. A comparação aparece a partir do dia {MIN_DAYS_TO_COMPARE}.
-                </p>
-              )}
-              {comparison && !tooEarly && (
-                <p className={`text-sm font-medium ${difference < 0 ? 'text-red-800' : 'text-green-800'}`}>
-                  {difference !== 0 && <span aria-hidden="true">{difference > 0 ? '↑ ' : '↓ '}</span>}
-                  {describeProfitChange(report.summary.profit, comparison)}
-                </p>
-              )}
-              {report.summary.margin !== null && (
-                <p className="text-sm text-slate-700">{describeMargin(report.summary.margin)}</p>
-              )}
-            </>
-          )}
-        </StatBlock>
-
-        <StatBlock title="A conta do mês" icon="list">
-          <MonthMath summary={report.summary} />
-          <p className="text-sm text-slate-600">
-            {report.summary.orderCount} {report.summary.orderCount === 1 ? 'pedido' : 'pedidos'} no mês.
-          </p>
-          <Link to="/produtos?aba=extras" className={`mt-auto self-start text-sm ${linkClass}`}>
-            {context.extraCosts.length === 0 ? 'Adicionar custos extras' : 'Ajustar custos extras'}
-          </Link>
-        </StatBlock>
-
-        <MeiBlock />
-        </div>
-      </section>
-
+  const overview = (
+    <div className="flex flex-col gap-4">
       {unregistered.length > 0 && (
         <section aria-labelledby="inicio-custos">
           <h2 id="inicio-custos" className={sectionTitleClass}>
             Quanto você pagou em cada produto?
           </h2>
           <p className="mt-1 text-sm text-slate-700">
-            Você só precisa informar uma vez. Se o produto tem versões com preços diferentes, use "Separar versões com preços diferentes" na
-            lista de produtos.
+            Você só precisa informar uma vez. Se o produto tem versões com preços diferentes, use "Separar versões com
+            preços diferentes" na aba Produtos.
           </p>
           <ul className="mt-3 flex flex-col gap-3">
             {unregistered.map((item) => (
@@ -183,51 +130,75 @@ export function HomePage() {
         </section>
       )}
 
-      <MonthlyChart
-        series={series}
-        selected={selected}
-        currentMonth={today.slice(0, 7)}
-        onSelect={setChosen}
-      />
-
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))] items-start gap-8">
-        <section aria-labelledby="inicio-produtos" className="flex flex-col gap-3">
-          <h2 id="inicio-produtos" className={sectionTitleClass}>
-            Produtos do mês
-          </h2>
-          <ProductResults
-            products={sortProducts(report.products, 'profit')}
-            context={context}
-            orders={orders}
-            openSku={openSku}
-            onToggle={setOpenSku}
-            onSave={saveProduct}
-          />
-        </section>
-
-        <div className="flex flex-col gap-4">
-          <ChampionsCard champions={findChampions(report.products)} />
-
-          {summary.week.orderCount > 0 && (
-            <div className="grid gap-4 md:grid-cols-2">
-              <PeriodCard title="Hoje" subtitle={formatDate(today)} summary={summary.today} />
-              <PeriodCard
-                title="Esta semana"
-                subtitle={`${formatDate(week.start)} a ${formatDate(week.end)}`}
-                summary={summary.week}
-              />
-            </div>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatBlock title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'} icon="wallet">
+          <p className={`text-2xl font-bold ${loss ? 'text-red-700' : ''}`}>
+            <AnimatedMoney cents={headline} />
+          </p>
+          {waitingForCosts && (
+            <p className="text-sm text-slate-600">
+              Informe o valor de compra {missing === 1 ? 'do produto' : `dos ${missing} produtos`} para ver o lucro.
+            </p>
           )}
+          {!waitingForCosts && comparison && tooEarly && (
+            <p className="text-sm text-slate-600">
+              O mês acabou de começar. A comparação aparece a partir do dia {MIN_DAYS_TO_COMPARE}.
+            </p>
+          )}
+          {!waitingForCosts && comparison && !tooEarly && (
+            <p className={`text-sm ${difference < 0 ? 'text-red-800' : 'text-green-800'}`}>
+              {difference !== 0 && <span aria-hidden="true">{difference > 0 ? '↑ ' : '↓ '}</span>}
+              {describeProfitChange(report.summary.profit, comparison)}
+            </p>
+          )}
+        </StatBlock>
 
-          <GoalsCard
-            goal={goal}
-            dailyGoal={summary.dailyGoal}
-            monthlyGoal={summary.monthlyGoal}
-            today={today}
-            importedData={importedData}
-            onSave={saveGoal}
-          />
-        </div>
+        <StatBlock title="Vendas" icon="cart">
+          <p className="text-2xl font-bold">
+            <AnimatedMoney cents={report.summary.revenue} />
+          </p>
+          <p className="text-sm text-slate-600">
+            {report.summary.orderCount} {orderWord} no mês.
+          </p>
+        </StatBlock>
+
+        <StatBlock title="Descontos" icon="receipt">
+          <p className="text-2xl font-bold">
+            <AnimatedMoney cents={discounts} />
+          </p>
+          <p className="text-sm text-slate-600">
+            {waitingForCosts ? 'Só taxas e frete, por enquanto.' : 'Taxas, compra dos produtos e custos extras.'}
+          </p>
+        </StatBlock>
+
+        <MeiBlock />
+      </div>
+
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <MonthlyChart
+          series={series}
+          selected={selected}
+          currentMonth={today.slice(0, 7)}
+          onSelect={setChosen}
+        />
+
+        <section aria-labelledby="inicio-conta" className={`${cardClass} flex flex-col gap-4`}>
+          <div>
+            <h2 id="inicio-conta" className={sectionTitleClass}>
+              A conta do mês
+            </h2>
+            <p className="text-sm text-slate-600">
+              {report.summary.orderCount} {orderWord} em {formatMonth(selected)}.
+            </p>
+          </div>
+          <MonthMath summary={report.summary} />
+          {!waitingForCosts && report.summary.margin !== null && (
+            <p className="text-sm text-slate-700">{describeMargin(report.summary.margin)}</p>
+          )}
+          <Link to="/produtos?aba=extras" className={`self-start text-sm ${linkClass}`}>
+            {context.extraCosts.length === 0 ? 'Adicionar custos extras' : 'Ajustar custos extras'}
+          </Link>
+        </section>
       </div>
 
       {(report.summary.estimatedOrderCount > 0 || notice?.quantityAssumed || (notice?.warnings.length ?? 0) > 0) && (
@@ -246,6 +217,96 @@ export function HomePage() {
           ))}
         </ul>
       )}
+    </div>
+  )
+
+  const products = (
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <section aria-labelledby="inicio-produtos" className={`${cardClass} flex flex-col gap-3`}>
+        <h2 id="inicio-produtos" className={sectionTitleClass}>
+          Produtos do mês
+        </h2>
+        <ProductResults
+          products={sortProducts(report.products, 'profit')}
+          context={context}
+          orders={orders}
+          openSku={openSku}
+          onToggle={setOpenSku}
+          onSave={saveProduct}
+        />
+      </section>
+      <ChampionsCard champions={findChampions(report.products)} />
+    </div>
+  )
+
+  const goals = (
+    <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
+      <GoalsCard
+        goal={goal}
+        dailyGoal={summary.dailyGoal}
+        monthlyGoal={summary.monthlyGoal}
+        today={today}
+        importedData={importedData}
+        onSave={saveGoal}
+      />
+      {summary.week.orderCount > 0 && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <PeriodCard title="Hoje" subtitle={formatDate(today)} summary={summary.today} />
+          <PeriodCard
+            title="Esta semana"
+            subtitle={`${formatDate(week.start)} a ${formatDate(week.end)}`}
+            summary={summary.week}
+          />
+        </div>
+      )}
+    </div>
+  )
+
+  return (
+    <section className="flex flex-col gap-4">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Greeting />
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="mes-escolhido" className="sr-only">
+              Mês em detalhe
+            </label>
+            <select
+              id="mes-escolhido"
+              className={`${inputClass} !w-auto !text-sm font-medium`}
+              value={selected}
+              onChange={(event) => setChosen(event.target.value)}
+            >
+              {months.map((month) => (
+                <option key={month} value={month}>
+                  {formatMonth(month)}
+                </option>
+              ))}
+            </select>
+            <Link to="/importar" className={primaryButtonClass}>
+              Importar relatório
+            </Link>
+          </div>
+        </div>
+        {warning && <p className="mt-1 text-sm text-slate-600">{warning}</p>}
+        {notice && (
+          <p role="status" className="mt-2 text-sm font-medium text-brand-700">
+            Arquivo importado: {notice.added} {notice.added === 1 ? 'pedido novo' : 'pedidos novos'}
+            {notice.updated > 0 && ` e ${notice.updated} que já estavam guardados`}.
+          </p>
+        )}
+      </div>
+
+      <Tabs
+        label="Partes do início"
+        activeId={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'geral', label: 'Visão geral', content: overview },
+          { id: 'do-mes', label: 'Produtos', content: products },
+          { id: 'metas', label: 'Metas', content: goals },
+        ]}
+      />
     </section>
   )
 }

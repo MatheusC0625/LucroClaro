@@ -46,34 +46,31 @@ body {
 html.dark {
   color-scheme: dark;
 
-  --radius-md: 0.5rem;
-  --radius-lg: 0.875rem;
+  --color-surface: #020817;
+  --color-card: #020817;
+  --color-sidebar: #020817;
+  --color-on-brand: #0f172a;
 
-  --color-surface: #0a0a0a;
-  --color-card: #171717;
-  --color-sidebar: #171717;
-  --color-on-brand: #171717;
-
-  --color-action: #e5e5e5;
-  --color-action-hover: #cfcfcf;
-  --color-action-text: #171717;
+  --color-action: #e2e8f0;
+  --color-action-hover: #cbd5e1;
+  --color-action-text: #0f172a;
   --color-meter: #22c55e;
 
-  --color-slate-50: #1f1f1f;
-  --color-slate-100: #262626;
-  --color-slate-200: #2a2a2a;
-  --color-slate-300: #404040;
-  --color-slate-600: #c2c2c2;
-  --color-slate-700: #d9d9d9;
-  --color-slate-800: #e5e5e5;
-  --color-slate-900: #fafafa;
+  --color-slate-50: #0f172a;
+  --color-slate-100: #1e293b;
+  --color-slate-200: #1e293b;
+  --color-slate-300: #334155;
+  --color-slate-600: #94a3b8;
+  --color-slate-700: #cbd5e1;
+  --color-slate-800: #e2e8f0;
+  --color-slate-900: #f8fafc;
 
-  --color-brand-50: #1f1f1f;
-  --color-brand-100: #333333;
-  --color-brand-200: #404040;
-  --color-brand-600: #e5e5e5;
-  --color-brand-700: #fafafa;
-  --color-brand-900: #fafafa;
+  --color-brand-50: #0f172a;
+  --color-brand-100: #1e293b;
+  --color-brand-200: #334155;
+  --color-brand-600: #e2e8f0;
+  --color-brand-700: #f8fafc;
+  --color-brand-900: #f8fafc;
 
   --color-green-800: #4ade80;
 
@@ -83,8 +80,8 @@ html.dark {
   --color-amber-900: #fde68a;
   --color-amber-950: #fef3c7;
 
-  --color-red-50: #221415;
-  --color-red-100: #33191b;
+  --color-red-50: #221420;
+  --color-red-100: #33191f;
   --color-red-200: #4a2427;
   --color-red-300: #7f2a2a;
   --color-red-700: #fca5a5;
@@ -93,13 +90,13 @@ html.dark {
   --color-red-950: #fee2e2;
 
   --chart-main: #22c55e;
-  --chart-day: #737373;
-  --chart-compare: #525252;
-  --chart-sales: #525252;
+  --chart-day: #cbd5e1;
+  --chart-compare: #475569;
+  --chart-sales: #e2e8f0;
   --chart-peak: #22c55e;
   --chart-loss: #ef4444;
-  --chart-grid: #262626;
-  --chart-tick: #b4b4b4;
+  --chart-grid: #1e293b;
+  --chart-tick: #94a3b8;
 }
 
 html.dark .app-link {
@@ -116,6 +113,6 @@ html.dark .app-link {
 }
 
 html.dark .recharts-tooltip-wrapper > div {
-  background-color: #1f1f1f;
-  border-color: #333333;
+  background-color: #0f172a;
+  border-color: #334155;
 }

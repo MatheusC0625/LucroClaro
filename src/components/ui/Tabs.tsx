@@ -33,7 +33,7 @@ export function Tabs({ tabs, label, activeId, onChange }: TabsProps) {
       <div
         role="tablist"
         aria-label={label}
-        className="flex gap-1 overflow-x-auto border-b border-slate-200"
+        className="inline-flex max-w-full gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1"
       >
         {tabs.map((tab) => {
           const selected = tab.id === tabs[activeIndex].id
@@ -48,10 +48,8 @@ export function Tabs({ tabs, label, activeId, onChange }: TabsProps) {
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(tab.id)}
               onKeyDown={handleKeyDown}
-              className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 ${
-                selected
-                  ? 'border-brand-600 text-brand-700'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand-600 ${
+                selected ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {tab.label}
