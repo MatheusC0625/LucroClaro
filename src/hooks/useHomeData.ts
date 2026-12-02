@@ -6,12 +6,14 @@ import { todayISO } from '../services/format/date'
 import type { Goal } from '../types/goal'
 import type { Order } from '../types/order'
 import type { Product } from '../types/product'
+import type { ReportsByKind } from '../types/report'
 import { useDataMode } from './useDataMode'
 
 interface RawHomeData {
   orders: Order[]
   context: CostContext
   goal: Goal
+  reports: ReportsByKind
 }
 
 const EMPTY_CONTEXT: CostContext = { products: [], extraCosts: [], feeSettings: [] }
@@ -24,12 +26,13 @@ export function useHomeData() {
     let cancelled = false
 
     async function load() {
-      const [orders, context, goal] = await Promise.all([
+      const [orders, context, goal, reports] = await Promise.all([
         repos.getOrders(),
         repos.getCostContext(),
         repos.getGoal(),
+        repos.getReports(),
       ])
-      if (!cancelled) setRaw({ orders, context, goal })
+      if (!cancelled) setRaw({ orders, context, goal, reports })
     }
 
     load()
@@ -60,6 +63,7 @@ export function useHomeData() {
     summary,
     goal: raw?.goal ?? DEFAULT_GOAL,
     orders: raw?.orders ?? [],
+    reports: raw?.reports ?? {},
     context: raw?.context ?? EMPTY_CONTEXT,
     hasOrders: raw ? raw.orders.length > 0 : null,
     saveGoal,

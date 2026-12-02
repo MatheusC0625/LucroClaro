@@ -6,6 +6,7 @@ import { ImportPreview } from '../components/import/ImportPreview'
 import { cardClass } from '../components/ui/styles'
 import { saveImportedOrders } from '../db/saveImportedOrders'
 import { useDataMode } from '../hooks/useDataMode'
+import { todayISO } from '../services/format/date'
 import { canImportAutomatically, type ImportNotice } from '../services/import/autoImport'
 import {
   missingRequiredFields,
@@ -15,6 +16,7 @@ import {
 } from '../services/import/columns'
 import { normalizeOrders, type NormalizeResult } from '../services/import/normalizeOrders'
 import { readSpreadsheetFile, type ParsedSheet } from '../services/import/readSpreadsheet'
+import { describeReport, describeReportSummary } from '../services/import/reportInfo'
 import { PageHeader } from '../components/ui/PageHeader'
 
 const MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -26,6 +28,7 @@ export function ImportPage() {
   const [mapping, setMapping] = useState<ColumnMapping>({})
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [fileName, setFileName] = useState('')
 
   const missing = missingRequiredFields(mapping)
   const result = useMemo(
@@ -33,9 +36,11 @@ export function ImportPage() {
     [sheet, mapping, missing.length],
   )
 
-  async function save(imported: NormalizeResult) {
-    const saved = await saveImportedOrders(imported.orders)
+  async function save(imported: NormalizeResult, fileMapping: ColumnMapping, fileName: string) {
+    const info = describeReport({ fileName, mapping: fileMapping, orders: imported.orders, today: todayISO() })
+    const saved = await saveImportedOrders(imported.orders, info)
     const notice: ImportNotice = {
+      report: info ? describeReportSummary(info) : undefined,
       added: saved.added,
       updated: saved.updated,
       warnings: [
@@ -65,9 +70,10 @@ export function ImportPage() {
         missingRequiredFields(suggested).length === 0 ? normalizeOrders(parsed.rows, suggested) : null
 
       if (imported && canImportAutomatically(suggested, imported)) {
-        await save(imported)
+        await save(imported, suggested, file.name)
         return
       }
+      setFileName(file.name)
       setSheet(parsed)
       setMapping(suggested)
     } catch (problem) {
@@ -81,7 +87,7 @@ export function ImportPage() {
     if (!result) return
     setBusy(true)
     try {
-      await save(result)
+      await save(result, mapping, fileName)
     } catch {
       setError('Não consegui guardar os pedidos neste navegador.')
     } finally {

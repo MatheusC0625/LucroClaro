@@ -6,10 +6,12 @@ import type { MeiSettings } from '../types/mei'
 import type { Order } from '../types/order'
 import type { Period } from '../types/period'
 import type { Product } from '../types/product'
+import type { ReportInfo, ReportsByKind } from '../types/report'
 import type { LucroClaroDatabase } from './database'
 
 export const GOAL_KEY = 'goal'
 export const MEI_KEY = 'mei'
+export const REPORTS_KEY = 'reports'
 
 export interface SaveOrdersResult {
   added: number
@@ -85,6 +87,16 @@ export function createRepositories(db: LucroClaroDatabase) {
 
     async saveMeiSettings(settings: MeiSettings): Promise<void> {
       await db.settings.put({ key: MEI_KEY, value: settings })
+    },
+
+    async getReports(): Promise<ReportsByKind> {
+      const record = await db.settings.get(REPORTS_KEY)
+      return (record?.value as ReportsByKind | undefined) ?? {}
+    },
+
+    async saveReport(info: ReportInfo): Promise<void> {
+      const current = (await db.settings.get(REPORTS_KEY))?.value as ReportsByKind | undefined
+      await db.settings.put({ key: REPORTS_KEY, value: { ...current, [info.kind]: info } })
     },
 
     async getCostContext(): Promise<CostContext> {

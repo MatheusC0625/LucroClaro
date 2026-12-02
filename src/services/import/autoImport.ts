@@ -6,6 +6,7 @@ export interface ImportNotice {
   updated: number
   warnings: string[]
   quantityAssumed: boolean
+  report?: string
 }
 
 export function canImportAutomatically(mapping: ColumnMapping, result: NormalizeResult | null): boolean {

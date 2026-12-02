@@ -42,10 +42,11 @@ import { describeMargin, describeProfitChange, type ProfitComparison } from '../
 import { formatDate } from '../services/format/date'
 import { formatMonth } from '../services/format/monthMessages'
 import type { ImportNotice } from '../services/import/autoImport'
+import { describeDataFreshness } from '../services/import/reportInfo'
 
 export function HomePage() {
   const notice = useLocation().state as ImportNotice | null
-  const { today, summary, goal, orders, context, hasOrders, saveGoal, saveProduct } = useHomeData()
+  const { today, summary, goal, orders, context, reports, hasOrders, saveGoal, saveProduct } = useHomeData()
   const { isDemo, setMode } = useDataMode()
   const [chosen, setChosen] = useState<Month | null>(null)
   const [openSku, setOpenSku] = useState<string | null>(null)
@@ -110,6 +111,7 @@ export function HomePage() {
 
   const discounts = waitingForCosts ? shopeeKept : report.summary.revenue - report.summary.profit
   const orderWord = report.summary.orderCount === 1 ? 'pedido' : 'pedidos'
+  const freshness = describeDataFreshness(reports)
 
   const overview = (
     <div className="flex flex-col gap-4">
@@ -289,10 +291,12 @@ export function HomePage() {
           </div>
         </div>
         {warning && <p className="mt-1 text-sm text-slate-600">{warning}</p>}
+        {freshness && <p className="mt-1 text-sm text-slate-600">{freshness}</p>}
         {notice && (
           <p role="status" className="mt-2 text-sm font-medium text-brand-700">
             Arquivo importado: {notice.added} {notice.added === 1 ? 'pedido novo' : 'pedidos novos'}
             {notice.updated > 0 && ` e ${notice.updated} que já estavam guardados`}.
+            {notice.report && ` ${notice.report}`}
           </p>
         )}
       </div>
