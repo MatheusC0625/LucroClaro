@@ -1,0 +1,188 @@
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Icon } from '../components/ui/Icon'
+import { PageHeader } from '../components/ui/PageHeader'
+import { cardClass, linkClass, sectionTitleClass } from '../components/ui/styles'
+
+function Question({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <details className={`group ${cardClass} !p-0`}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-medium [&::-webkit-details-marker]:hidden">
+        {title}
+        <Icon name="chevron" className="h-4 w-4 shrink-0 text-slate-600 transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="flex flex-col gap-2 px-5 pb-4 text-sm text-slate-700">{children}</div>
+    </details>
+  )
+}
+
+function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className={sectionTitleClass}>
+        {title}
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+export function FaqPage() {
+  return (
+    <section className="flex max-w-3xl flex-col gap-8">
+      <PageHeader title="Perguntas frequentes">Respostas rápidas para as dúvidas mais comuns.</PageHeader>
+
+      <Group id="faq-importar" title="Importar">
+        <Question title="Como importo as minhas vendas?">
+          <p>
+            Baixe o relatório na Central do Vendedor da Shopee e solte o arquivo na página{' '}
+            <Link to="/importar" className={linkClass}>
+              Importar
+            </Link>
+            . O resultado aparece na hora. O passo a passo com imagens está em{' '}
+            <Link to="/como-importar" className={linkClass}>
+              Exportar na Shopee
+            </Link>
+            .
+          </p>
+        </Question>
+        <Question title="Qual a diferença entre o relatório Minha Renda e o de Pedidos?">
+          <p>
+            <strong>Minha Renda</strong> traz o valor real que caiu na sua carteira, mas só depois que a Shopee libera
+            o pagamento.
+          </p>
+          <p>
+            <strong>Pedidos</strong> (Meus Pedidos, Exportar) traz as vendas de hoje, inclusive as que ainda não foram
+            pagas, com o lucro estimado pelas taxas que a Shopee informa no arquivo.
+          </p>
+          <p>O ideal é importar os dois: o de Pedidos para o dia a dia e o Minha Renda de vez em quando.</p>
+        </Question>
+        <Question title="Importei o mesmo arquivo duas vezes. Os pedidos duplicam?">
+          <p>
+            Não. Cada pedido é reconhecido pelo número. Reimportar atualiza o que já existe, e o valor real do Minha
+            Renda nunca é trocado por uma estimativa do relatório de Pedidos.
+          </p>
+        </Question>
+        <Question title="As vendas de hoje não aparecem. Por quê?">
+          <p>
+            O Minha Renda só lista pedidos já pagos, e isso costuma levar alguns dias, às vezes mais de duas semanas.
+            Importe também o relatório de <strong>Pedidos</strong> para ver as vendas de hoje.
+          </p>
+        </Question>
+        <Question title="Uma venda aparece em um dia diferente do da Shopee. Está errado?">
+          <p>
+            Não. A tela de renda da Shopee mostra o dia em que o dinheiro foi <strong>liberado</strong>. O Lucro Claro
+            mostra o dia em que a venda foi <strong>feita</strong>. Os seis primeiros dígitos do número do pedido
+            também podem estar um dia à frente da data da venda.
+          </p>
+        </Question>
+      </Group>
+
+      <Group id="faq-dia-mes" title="Dia e mês">
+        <Question title="Como comparar o dia em vez do mês?">
+          <p>
+            Use o botão <strong>Dia | Mês</strong> no topo. Ele aparece na Início, em Comparar e em Lucro por produto.
+            Escolhendo <strong>Dia</strong>, a Início fala de hoje, Comparar vira <strong>Comparar dias</strong> e Lucro
+            por produto passa a oferecer Hoje, Ontem e Últimos 7 dias.
+          </p>
+        </Question>
+        <Question title="Por que o site abriu em Dia (ou em Mês)?">
+          <p>
+            Ele segue o último relatório importado: um relatório com vendas de um dia só abre em Dia, e um mensal abre em
+            Mês. Você pode trocar quando quiser.
+          </p>
+        </Question>
+        <Question title="O que significa a barra tracejada e a palavra “parcial”?">
+          <p>
+            É o mês (ou o dia) que ainda não terminou. Os valores ainda vão crescer, por isso a comparação com o mês
+            anterior só aparece depois dos primeiros dias.
+          </p>
+        </Question>
+      </Group>
+
+      <Group id="faq-lucro" title="Lucro e custos">
+        <Question title="O que quer dizer “Falta o valor de compra”?">
+          <p>
+            Você vendeu um produto, mas ainda não disse quanto pagou nele. Sem esse valor o lucro não é calculado. Informe
+            na Início, no bloco “Quanto você pagou em cada produto?”, ou em{' '}
+            <Link to="/produtos" className={linkClass}>
+              Produtos e custos
+            </Link>
+            . Só precisa fazer uma vez por produto.
+          </p>
+        </Question>
+        <Question title="O lucro é real ou estimado?">
+          <p>
+            Real nos pedidos do Minha Renda. Nos pedidos do relatório de Pedidos ele é estimado com as taxas do próprio
+            arquivo, então fica bem próximo, e é trocado pelo valor real quando você importa o Minha Renda.
+          </p>
+        </Question>
+        <Question title="Meu produto tem versões com preços diferentes. Como cadastro?">
+          <p>
+            Na lista de produtos, use <strong>Separar versões com preços diferentes</strong>. Dê um nome e um valor de
+            compra para cada versão. Se uma versão leva um enfeite que custa R$ 8,00, some esse valor no valor de compra
+            dela.
+          </p>
+          <p>
+            O site descobre a versão pelo preço de venda, então as versões precisam ter preços diferentes. Não use
+            “Custos extras” para isso, porque eles são descontados em todos os pedidos.
+          </p>
+        </Question>
+        <Question title="Como lanço sacola, etiqueta e outros gastos?">
+          <p>
+            Em{' '}
+            <Link to="/produtos?aba=extras" className={linkClass}>
+              Custos extras
+            </Link>
+            , informe quanto cada gasto custa <strong>por pedido</strong>. Se você compra um pacote, divida o preço pela
+            quantidade e lance o valor de uma unidade.
+          </p>
+        </Question>
+        <Question title="O que são os “Descontos”?">
+          <p>É tudo o que sai da venda antes do lucro: taxas e frete da Shopee, compra dos produtos e custos extras.</p>
+        </Question>
+      </Group>
+
+      <Group id="faq-mei" title="MEI e metas">
+        <Question title="Como o limite do MEI é calculado?">
+          <p>
+            Pelo que você <strong>vendeu</strong> no ano, e não pelo lucro. O alerta começa em 80% do limite. Você pode
+            ajustar o limite e o vencimento do DAS em{' '}
+            <Link to="/mei" className={linkClass}>
+              Controle MEI
+            </Link>
+            .
+          </p>
+        </Question>
+        <Question title="A meta do dia aparece zerada. Por quê?">
+          <p>
+            Ela só conta os pedidos que estão nos arquivos importados. Com o Minha Renda, as vendas de hoje ainda não
+            entraram. Importe o relatório de Pedidos para a meta refletir o dia.
+          </p>
+        </Question>
+      </Group>
+
+      <Group id="faq-dados" title="Seus dados">
+        <Question title="Meus dados estão seguros?">
+          <p>
+            Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet. O importador não lê nome,
+            endereço nem dados de compradores.
+          </p>
+        </Question>
+        <Question title="Como levo meus dados para outro computador?">
+          <p>
+            Em{' '}
+            <Link to="/configuracoes" className={linkClass}>
+              Configurações
+            </Link>
+            , baixe um backup, abra o site no outro computador e restaure o arquivo. Faça um backup de vez em quando:
+            limpar o navegador apaga os dados.
+          </p>
+        </Question>
+        <Question title="Como mudo o meu nome na saudação?">
+          <p>Clique no lápis ao lado de “Bom dia” na Início. O nome fica guardado só neste navegador.</p>
+        </Question>
+      </Group>
+    </section>
+  )
+}

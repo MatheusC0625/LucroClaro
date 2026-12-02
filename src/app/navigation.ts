@@ -26,6 +26,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: 'Ajuda e configurações',
     items: [
+      { path: '/ajuda', label: 'Perguntas frequentes', icon: 'book' },
       { path: '/como-importar', label: 'Exportar na Shopee', icon: 'help' },
       { path: '/produtos?aba=extras', label: 'Custos extras', icon: 'tag' },
       { path: '/produtos?aba=taxas', label: 'Taxas da Shopee', icon: 'percent' },

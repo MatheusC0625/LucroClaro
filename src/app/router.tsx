@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { Layout } from '../components/layout/Layout'
 import { ComparePage } from '../pages/ComparePage'
+import { FaqPage } from '../pages/FaqPage'
 import { HomePage } from '../pages/HomePage'
 import { ImportPage } from '../pages/ImportPage'
 import { ImportTutorialPage } from '../pages/ImportTutorialPage'
@@ -45,6 +46,10 @@ export const router = createBrowserRouter([
       {
         path: '/mei',
         element: <MeiPage />,
+      },
+      {
+        path: '/ajuda',
+        element: <FaqPage />,
       },
       {
         path: '/configuracoes',

@@ -29,6 +29,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | **Produtos e custos** | Valor de compra e de venda de cada produto e versão, estimativa do que sobra por venda, custos extras e taxas |
 | **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, vendas dia a dia e produtos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
+| **Perguntas frequentes** | Respostas para as dúvidas mais comuns: importar, dia ou mês, custos, MEI e backup |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
 
 ![Comparação entre dois meses, lado a lado](docs/comparar.png)
