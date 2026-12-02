@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { ColumnMapper } from '../components/import/ColumnMapper'
 import { FileDropzone } from '../components/import/FileDropzone'
 import { ImportPreview } from '../components/import/ImportPreview'
-import { cardClass } from '../components/ui/styles'
+import { ReportGuide } from '../components/import/ReportGuide'
 import { saveImportedOrders } from '../db/saveImportedOrders'
 import { useDataMode } from '../hooks/useDataMode'
 import { todayISO } from '../services/format/date'
@@ -106,7 +106,7 @@ export function ImportPage() {
 
   return (
     <section className="flex max-w-3xl flex-col gap-6">
-      <PageHeader title="Analisar a minha loja">
+      <PageHeader title="Importar">
         Solte aqui o relatório que você baixou da Shopee. O resultado aparece na hora.
       </PageHeader>
 
@@ -138,17 +138,7 @@ export function ImportPage() {
           {result && <ImportPreview result={result} saving={busy} onImport={handleManualImport} />}
         </>
       ) : (
-        <div className={cardClass}>
-          <h2 className="font-semibold">Onde pego o arquivo?</h2>
-          <ol className="mt-3 flex list-decimal flex-col gap-1 pl-5 text-slate-700">
-            <li>Na Central do Vendedor: Finanças, depois Minha Renda.</li>
-            <li>Em Pedidos Completos, escolha o período e clique em Exportar.</li>
-            <li>Abra a lista ao lado de Exportar e clique em Baixar.</li>
-          </ol>
-          <Link to="/como-importar" className="mt-3 inline-block font-semibold text-brand-700 underline">
-            Ver com imagens
-          </Link>
-        </div>
+        <ReportGuide />
       )}
 
       <p className="text-sm text-slate-600">

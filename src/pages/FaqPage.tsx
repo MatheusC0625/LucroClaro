@@ -16,6 +16,19 @@ function Question({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
+function Shot({ name, alt }: { name: string; alt: string }) {
+  return (
+    <a href={`/faq/${name}.png`} target="_blank" rel="noreferrer" aria-label={`Abrir a imagem: ${alt}`} className="mt-1 block">
+      <img
+        src={`/faq/${name}.png`}
+        alt={alt}
+        loading="lazy"
+        className="h-auto w-full max-w-xl rounded-lg border border-slate-200"
+      />
+    </a>
+  )
+}
+
 function Group({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
@@ -30,7 +43,7 @@ function Group({ id, title, children }: { id: string; title: string; children: R
 export function FaqPage() {
   return (
     <section className="flex max-w-3xl flex-col gap-8">
-      <PageHeader title="Perguntas frequentes">Respostas rápidas para as dúvidas mais comuns.</PageHeader>
+      <PageHeader title="Perguntas frequentes">Respostas rápidas para as dúvidas mais comuns. Nas imagens, o que você precisa clicar aparece destacado em azul.</PageHeader>
 
       <Group id="faq-importar" title="Importar">
         <Question title="Como importo as minhas vendas?">
@@ -39,12 +52,9 @@ export function FaqPage() {
             <Link to="/importar" className={linkClass}>
               Importar
             </Link>
-            . O resultado aparece na hora. O passo a passo com imagens está em{' '}
-            <Link to="/como-importar" className={linkClass}>
-              Exportar na Shopee
-            </Link>
-            .
+            . O resultado aparece na hora. Na própria página há o passo a passo com imagens de como baixar cada relatório.
           </p>
+          <Shot name="importar" alt="Página Importar com a área tracejada “Arraste o relatório aqui ou clique para escolher” destacada em azul" />
         </Question>
         <Question title="Qual a diferença entre o relatório Minha Renda e o de Pedidos?">
           <p>
@@ -85,6 +95,7 @@ export function FaqPage() {
             Escolhendo <strong>Dia</strong>, a Início fala de hoje, Comparar vira <strong>Comparar dias</strong> e Lucro
             por produto passa a oferecer Hoje, Ontem e Últimos 7 dias.
           </p>
+          <Shot name="dia-mes" alt="Barra do topo com o botão Dia | Mês destacado em azul" />
         </Question>
         <Question title="Por que o site abriu em Dia (ou em Mês)?">
           <p>
@@ -110,6 +121,7 @@ export function FaqPage() {
             </Link>
             . Só precisa fazer uma vez por produto.
           </p>
+          <Shot name="valor-compra" alt="Bloco “Quanto você pagou em cada produto?” com o campo Valor de compra e o botão Salvar destacados em azul" />
         </Question>
         <Question title="O lucro é real ou estimado?">
           <p>
@@ -127,6 +139,7 @@ export function FaqPage() {
             O site descobre a versão pelo preço de venda, então as versões precisam ter preços diferentes. Não use
             “Custos extras” para isso, porque eles são descontados em todos os pedidos.
           </p>
+          <Shot name="versoes" alt="Produto da lista com o botão “Separar versões com preços diferentes” destacado em azul" />
         </Question>
         <Question title="Como lanço sacola, etiqueta e outros gastos?">
           <p>
@@ -137,6 +150,7 @@ export function FaqPage() {
             , informe quanto cada gasto custa <strong>por pedido</strong>. Se você compra um pacote, divida o preço pela
             quantidade e lance o valor de uma unidade.
           </p>
+          <Shot name="custos-extras" alt="Aba Custos extras destacada em azul e, embaixo, o campo Valor por pedido da sacola" />
         </Question>
         <Question title="O que são os “Descontos”?">
           <p>É tudo o que sai da venda antes do lucro: taxas e frete da Shopee, compra dos produtos e custos extras.</p>
@@ -178,9 +192,11 @@ export function FaqPage() {
             , baixe um backup, abra o site no outro computador e restaure o arquivo. Faça um backup de vez em quando:
             limpar o navegador apaga os dados.
           </p>
+          <Shot name="backup" alt="Tela Configurações com os botões Baixar backup e Restaurar de um backup destacados em azul" />
         </Question>
         <Question title="Como mudo o meu nome na saudação?">
           <p>Clique no lápis ao lado de “Bom dia” na Início. O nome fica guardado só neste navegador.</p>
+          <Shot name="nome" alt="Saudação “Boa noite” com o ícone de lápis destacado em azul" />
         </Question>
       </Group>
     </section>

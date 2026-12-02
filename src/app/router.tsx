@@ -4,7 +4,6 @@ import { ComparePage } from '../pages/ComparePage'
 import { FaqPage } from '../pages/FaqPage'
 import { HomePage } from '../pages/HomePage'
 import { ImportPage } from '../pages/ImportPage'
-import { ImportTutorialPage } from '../pages/ImportTutorialPage'
 import { MeiPage } from '../pages/MeiPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitByProductPage } from '../pages/ProfitByProductPage'
@@ -29,7 +28,7 @@ export const router = createBrowserRouter([
       },
       {
         path: '/como-importar',
-        element: <ImportTutorialPage />,
+        element: <Navigate to="/importar" replace />,
       },
       {
         path: '/produtos',
