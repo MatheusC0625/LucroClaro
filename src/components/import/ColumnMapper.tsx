@@ -23,7 +23,9 @@ export function ColumnMapper({ headers, mapping, onChange }: ColumnMapperProps) 
       </p>
 
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        {importFields.map((info) => {
+        {importFields
+          .filter((info) => !info.internal)
+          .map((info) => {
           const id = `coluna-${info.field}`
           const missing = info.required && mapping[info.field] === undefined
           return (

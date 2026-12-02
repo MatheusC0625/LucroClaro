@@ -24,7 +24,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | Tela | O que responde |
 | --- | --- |
 | **Início** | Saudação com o seu nome e três abas: visão geral (lucro, vendas, descontos, limite do MEI, gráfico mês a mês e a conta do mês), produtos do mês e metas |
-| **Importar** | Basta soltar o relatório `.xlsx` ou `.csv`; se as colunas mudarem, dá para apontá-las manualmente |
+| **Importar** | Basta soltar o relatório `.xlsx` ou `.csv` (Minha Renda, com o valor real, ou Pedidos, com as vendas de hoje); se as colunas mudarem, dá para apontá-las manualmente |
 | **Como importar** | Passo a passo com imagens para baixar o relatório na Shopee e importar |
 | **Produtos e custos** | Valor de compra e de venda de cada produto e versão, estimativa do que sobra por venda, custos extras e taxas |
 | **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, vendas dia a dia e produtos |
@@ -119,7 +119,7 @@ src/
 
 ## Limitações conhecidas
 
-- O relatório "Minha Renda" **não informa a quantidade** vendida. O importador conta 1 unidade por produto e avisa na tela. O relatório de Pedidos resolve isso.
+- O relatório "Minha Renda" **não informa a quantidade** vendida. O importador conta 1 unidade por produto e avisa na tela. O relatório de Pedidos traz a quantidade exata.
 - Os limites e as regras do MEI mostrados no app são uma ajuda de acompanhamento e não substituem um contador. Confirme no Portal do Empreendedor.
 - O relatório não informa a versão vendida (cor, tamanho, acessório). Cada venda vai para a versão cadastrada com o preço de venda mais próximo, então uma promoção grande pode classificar uma venda na versão errada.
 - Os dados ficam em um único navegador: trocar de computador exige importar de novo.
@@ -127,7 +127,6 @@ src/
 ## Próximos passos
 
 - **Integração com a API oficial da Shopee (Open Platform)**, trocando a importação manual por sincronização automática, como uma nova fonte de dados.
-- Leitura do relatório de **Pedidos**, para ter a quantidade exata e os pedidos ainda não liberados.
 - Exportar e importar um backup dos dados.
 - Remover produtos cadastrados e agrupar variações do mesmo produto.
 

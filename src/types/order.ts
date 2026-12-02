@@ -20,4 +20,5 @@ export interface Order {
   items: OrderItem[]
   shippingPaidBySeller: Cents
   source: OrderSource
+  settled?: boolean
 }

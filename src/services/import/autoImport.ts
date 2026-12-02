@@ -11,7 +11,7 @@ export interface ImportNotice {
 export function canImportAutomatically(mapping: ColumnMapping, result: NormalizeResult | null): boolean {
   return (
     missingRequiredFields(mapping).length === 0 &&
-    mapping.netAmount !== undefined &&
+    (mapping.netAmount !== undefined || mapping.status !== undefined) &&
     result !== null &&
     result.orders.length > 0
   )

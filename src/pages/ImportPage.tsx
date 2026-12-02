@@ -36,8 +36,14 @@ export function ImportPage() {
   async function save(imported: NormalizeResult) {
     const saved = await saveImportedOrders(imported.orders)
     const notice: ImportNotice = {
-      ...saved,
-      warnings: imported.warnings,
+      added: saved.added,
+      updated: saved.updated,
+      warnings: [
+        ...imported.warnings,
+        ...(saved.kept > 0
+          ? [`${saved.kept} ${saved.kept === 1 ? 'pedido já tinha' : 'pedidos já tinham'} o valor real da Shopee e foi mantido.`]
+          : []),
+      ],
       quantityAssumed: imported.quantityAssumed,
     }
     navigate('/', { state: notice })
@@ -99,6 +105,11 @@ export function ImportPage() {
       </PageHeader>
 
       <FileDropzone onFile={handleFile} disabled={busy} />
+
+      <p className="text-sm text-slate-600">
+        Dica: o relatório <strong>Minha Renda</strong> traz o valor real, mas só depois que a Shopee libera o
+        pagamento. Importe também o de <strong>Pedidos</strong> (Meus Pedidos, Exportar) para ver as vendas de hoje.
+      </p>
 
       {busy && (
         <p role="status" className="text-slate-700">
