@@ -14,6 +14,7 @@ export interface ReportInfo {
   firstOrderDate: ISODate
   lastOrderDate: ISODate
   importedOn: ISODate
+  importedAt?: number
 }
 
 export type ReportsByKind = Partial<Record<ReportKind, ReportInfo>>

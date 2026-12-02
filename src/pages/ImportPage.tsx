@@ -37,7 +37,7 @@ export function ImportPage() {
   )
 
   async function save(imported: NormalizeResult, fileMapping: ColumnMapping, fileName: string) {
-    const info = describeReport({ fileName, mapping: fileMapping, orders: imported.orders, today: todayISO() })
+    const info = describeReport({ fileName, mapping: fileMapping, orders: imported.orders, today: todayISO(), now: Date.now() })
     const saved = await saveImportedOrders(imported.orders, info)
     const notice: ImportNotice = {
       report: info ? describeReportSummary(info) : undefined,

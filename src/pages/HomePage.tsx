@@ -6,7 +6,7 @@ import { GoalsCard } from '../components/home/GoalsCard'
 import { Greeting } from '../components/home/Greeting'
 import { MeiBlock } from '../components/home/MeiBlock'
 import { MonthMath } from '../components/home/MonthMath'
-import { MonthlyChart } from '../components/home/MonthlyChart'
+import { PeriodChart } from '../components/home/PeriodChart'
 import { PeriodCard } from '../components/home/PeriodCard'
 import { StatBlock } from '../components/home/StatBlock'
 import { UnregisteredRow } from '../components/products/UnregisteredRow'
@@ -14,6 +14,7 @@ import { AnimatedMoney } from '../components/ui/AnimatedMoney'
 import { Tabs } from '../components/ui/Tabs'
 import {
   cardClass,
+  focusClass,
   inputClass,
   linkClass,
   primaryButtonClass,
@@ -23,6 +24,12 @@ import {
 import { useDataMode } from '../hooks/useDataMode'
 import { useHomeData } from '../hooks/useHomeData'
 import { findUnregisteredProducts } from '../services/calculations/catalog'
+import {
+  buildDailySeries,
+  buildDayReport,
+  listDaysWithSales,
+  type PeriodPoint,
+} from '../services/calculations/dayReport'
 import {
   isTooEarlyToCompare,
   MIN_DAYS_TO_COMPARE,
@@ -42,13 +49,23 @@ import { describeMargin, describeProfitChange, type ProfitComparison } from '../
 import { formatDate } from '../services/format/date'
 import { formatMonth } from '../services/format/monthMessages'
 import type { ImportNotice } from '../services/import/autoImport'
-import { describeDataFreshness } from '../services/import/reportInfo'
+import { describeDataFreshness, pickDefaultView } from '../services/import/reportInfo'
+import type { ISODate } from '../types/period'
+
+type View = 'day' | 'month'
+
+const viewOptions: { id: View; label: string }[] = [
+  { id: 'day', label: 'Dia' },
+  { id: 'month', label: 'Mês' },
+]
 
 export function HomePage() {
   const notice = useLocation().state as ImportNotice | null
   const { today, summary, goal, orders, context, reports, hasOrders, saveGoal, saveProduct } = useHomeData()
   const { isDemo, setMode } = useDataMode()
   const [chosen, setChosen] = useState<Month | null>(null)
+  const [chosenDay, setChosenDay] = useState<ISODate | null>(null)
+  const [chosenView, setChosenView] = useState<View | null>(null)
   const [openSku, setOpenSku] = useState<string | null>(null)
   const [tab, setTab] = useState('geral')
 
@@ -79,26 +96,62 @@ export function HomePage() {
     )
   }
 
-  const selected = chosen && months.includes(chosen) ? chosen : months[0]
-  const baseMonth = months.find((month) => month < selected) ?? null
-  const report = buildMonthReport(orders, context, selected)
-  const base = baseMonth === null ? null : summarizeComparisonMonth(orders, context, selected, baseMonth, today)
-  const series = buildMonthlySeries(orders, context)
-  const isCurrentMonth = selected === today.slice(0, 7)
-  const tooEarly = isTooEarlyToCompare(selected, today)
+  const days = listDaysWithSales(orders)
+  const view: View = chosenView ?? pickDefaultView(reports)
+  const isDay = view === 'day'
+  const selectedMonth = chosen && months.includes(chosen) ? chosen : months[0]
+  const selectedDay = chosenDay && days.includes(chosenDay) ? chosenDay : days[0]
+  const selected = isDay ? selectedDay : selectedMonth
+  const report = isDay
+    ? buildDayReport(orders, context, selectedDay)
+    : buildMonthReport(orders, context, selectedMonth)
+  const isToday = isDay && selectedDay === today
+  const when = isDay ? (isToday ? 'hoje' : `em ${formatDate(selectedDay)}`) : `em ${formatMonth(selectedMonth)}`
+  const unitName = isDay ? 'dia' : 'mês'
 
-  const comparison: ProfitComparison | null =
-    baseMonth !== null && base !== null && base.orderCount > 0 && base.unknownCostSkus.length === 0
-      ? {
-          profit: base.profit,
-          label: isCurrentMonth
+  let comparison: ProfitComparison | null = null
+  let holdNote: string | null = null
+  if (isDay) {
+    const baseDay = days.find((day) => day < selectedDay)
+    const base = baseDay ? buildDayReport(orders, context, baseDay).summary : null
+    if (baseDay && base && base.orderCount > 0 && base.unknownCostSkus.length === 0) {
+      comparison = { profit: base.profit, label: `em ${formatDate(baseDay)}` }
+    }
+    if (isToday) holdNote = 'O dia ainda não acabou. A comparação com o dia anterior fica para amanhã.'
+  } else {
+    const baseMonth = months.find((month) => month < selectedMonth) ?? null
+    const base =
+      baseMonth === null ? null : summarizeComparisonMonth(orders, context, selectedMonth, baseMonth, today)
+    if (baseMonth !== null && base !== null && base.orderCount > 0 && base.unknownCostSkus.length === 0) {
+      comparison = {
+        profit: base.profit,
+        label:
+          selectedMonth === today.slice(0, 7)
             ? `no mesmo período de ${formatMonth(baseMonth)}`
             : `em ${formatMonth(baseMonth)}`,
-        }
-      : null
+      }
+    }
+    if (isTooEarlyToCompare(selectedMonth, today)) {
+      holdNote = `O mês acabou de começar. A comparação aparece a partir do dia ${MIN_DAYS_TO_COMPARE}.`
+    }
+  }
+
+  const series: PeriodPoint[] = isDay
+    ? buildDailySeries(orders, context, days[0])
+    : buildMonthlySeries(orders, context).map((point) => ({
+        id: point.month,
+        orders: point.orders,
+        revenue: point.revenue,
+        profit: point.profit,
+      }))
+  const partialId = isDay ? today : today.slice(0, 7)
 
   const importedData = orders.some((order) => order.source === 'spreadsheet')
-  const warning = describeIncompleteMonth(selected, today, importedData)
+  const warning = isDay
+    ? isToday
+      ? 'Dia ainda em andamento.'
+      : null
+    : describeIncompleteMonth(selectedMonth, today, importedData)
   const unregistered = findUnregisteredProducts(orders, context.products)
   const waitingForCosts = report.summary.unknownCostSkus.length > 0
   const missing = report.summary.unknownCostSkus.length
@@ -142,12 +195,8 @@ export function HomePage() {
               Informe o valor de compra {missing === 1 ? 'do produto' : `dos ${missing} produtos`} para ver o lucro.
             </p>
           )}
-          {!waitingForCosts && comparison && tooEarly && (
-            <p className="text-sm text-slate-600">
-              O mês acabou de começar. A comparação aparece a partir do dia {MIN_DAYS_TO_COMPARE}.
-            </p>
-          )}
-          {!waitingForCosts && comparison && !tooEarly && (
+          {!waitingForCosts && comparison && holdNote && <p className="text-sm text-slate-600">{holdNote}</p>}
+          {!waitingForCosts && comparison && !holdNote && (
             <p className={`text-sm ${difference < 0 ? 'text-red-800' : 'text-green-800'}`}>
               {difference !== 0 && <span aria-hidden="true">{difference > 0 ? '↑ ' : '↓ '}</span>}
               {describeProfitChange(report.summary.profit, comparison)}
@@ -160,7 +209,7 @@ export function HomePage() {
             <AnimatedMoney cents={report.summary.revenue} />
           </p>
           <p className="text-sm text-slate-600">
-            {report.summary.orderCount} {orderWord} no mês.
+            {report.summary.orderCount} {orderWord} {isDay ? when : 'no mês'}.
           </p>
         </StatBlock>
 
@@ -177,20 +226,21 @@ export function HomePage() {
       </div>
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <MonthlyChart
+        <PeriodChart
           series={series}
           selected={selected}
-          currentMonth={today.slice(0, 7)}
-          onSelect={setChosen}
+          partialId={partialId}
+          unit={isDay ? 'day' : 'month'}
+          onSelect={isDay ? setChosenDay : setChosen}
         />
 
         <section aria-labelledby="inicio-conta" className={`${cardClass} flex flex-col gap-4`}>
           <div>
             <h2 id="inicio-conta" className={sectionTitleClass}>
-              A conta do mês
+              A conta do {unitName}
             </h2>
             <p className="text-sm text-slate-600">
-              {report.summary.orderCount} {orderWord} em {formatMonth(selected)}.
+              {report.summary.orderCount} {orderWord} {when}.
             </p>
           </div>
           <MonthMath summary={report.summary} />
@@ -207,7 +257,7 @@ export function HomePage() {
         <ul className="flex flex-col gap-1 text-sm text-slate-700">
           {report.summary.estimatedOrderCount > 0 && (
             <li>
-              O lucro de {report.summary.estimatedOrderCount} pedidos do mês é uma estimativa feita com as taxas
+              O lucro de {report.summary.estimatedOrderCount} pedidos do {unitName} é uma estimativa feita com as taxas
               cadastradas. Pedidos do relatório "Minha Renda" usam o valor real.
             </li>
           )}
@@ -226,7 +276,7 @@ export function HomePage() {
     <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <section aria-labelledby="inicio-produtos" className={`${cardClass} flex flex-col gap-3`}>
         <h2 id="inicio-produtos" className={sectionTitleClass}>
-          Produtos do mês
+          Produtos do {unitName}
         </h2>
         <ProductResults
           products={sortProducts(report.products, 'profit')}
@@ -237,7 +287,7 @@ export function HomePage() {
           onSave={saveProduct}
         />
       </section>
-      <ChampionsCard champions={findChampions(report.products)} />
+      <ChampionsCard champions={findChampions(report.products)} period={isDay ? 'dia' : 'mês'} />
     </div>
   )
 
@@ -270,20 +320,42 @@ export function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Greeting />
           <div className="flex flex-wrap items-center gap-2">
+            <div role="group" aria-label="Ver por" className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
+              {viewOptions.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  aria-pressed={view === option.id}
+                  onClick={() => setChosenView(option.id)}
+                  className={`rounded-md px-3 py-1.5 text-sm font-medium ${focusClass} ${
+                    view === option.id ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
             <label htmlFor="mes-escolhido" className="sr-only">
-              Mês em detalhe
+              {isDay ? 'Dia em detalhe' : 'Mês em detalhe'}
             </label>
             <select
               id="mes-escolhido"
               className={`${inputClass} !w-auto !text-sm font-medium`}
               value={selected}
-              onChange={(event) => setChosen(event.target.value)}
+              onChange={(event) => (isDay ? setChosenDay(event.target.value) : setChosen(event.target.value))}
             >
-              {months.map((month) => (
-                <option key={month} value={month}>
-                  {formatMonth(month)}
-                </option>
-              ))}
+              {isDay
+                ? days.map((day) => (
+                    <option key={day} value={day}>
+                      {formatDate(day)}
+                      {day === today ? ' (hoje)' : ''}
+                    </option>
+                  ))
+                : months.map((month) => (
+                    <option key={month} value={month}>
+                      {formatMonth(month)}
+                    </option>
+                  ))}
             </select>
             <Link to="/importar" className={primaryButtonClass}>
               Importar relatório

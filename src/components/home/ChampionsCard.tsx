@@ -3,12 +3,12 @@ import { formatCurrency } from '../../services/format/currency'
 import { productLabel } from '../../services/format/productMessages'
 import { cardClass } from '../ui/styles'
 
-export function ChampionsCard({ champions }: { champions: Champions }) {
+export function ChampionsCard({ champions, period }: { champions: Champions; period: 'dia' | 'mês' }) {
   const { bestSeller, mostProfitable } = champions
 
   return (
     <div className={cardClass}>
-      <h2 className="font-semibold">Seus produtos campeões do mês</h2>
+      <h2 className="font-semibold">Seus produtos campeões do {period}</h2>
 
       {!bestSeller ? (
         <p className="mt-3 text-slate-600">Quando você vender, eles aparecem aqui.</p>
@@ -31,7 +31,7 @@ export function ChampionsCard({ champions }: { champions: Champions }) {
                 </dd>
               </>
             ) : (
-              <dd className="mt-1 text-slate-700">Nenhum produto deu lucro este mês.</dd>
+              <dd className="mt-1 text-slate-700">Nenhum produto deu lucro {period === 'dia' ? 'neste dia' : 'este mês'}.</dd>
             )}
           </div>
         </dl>

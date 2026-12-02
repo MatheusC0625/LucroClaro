@@ -52,9 +52,10 @@ interface DescribeInput {
   mapping: ColumnMapping
   orders: Order[]
   today: ISODate
+  now?: number
 }
 
-export function describeReport({ fileName, mapping, orders, today }: DescribeInput): ReportInfo | null {
+export function describeReport({ fileName, mapping, orders, today, now }: DescribeInput): ReportInfo | null {
   if (orders.length === 0) return null
 
   const dates = orders.map((order) => order.createdDate).sort()
@@ -74,6 +75,7 @@ export function describeReport({ fileName, mapping, orders, today }: DescribeInp
     firstOrderDate: dates[0],
     lastOrderDate: dates[dates.length - 1],
     importedOn: today,
+    importedAt: now,
   }
 }
 
@@ -106,4 +108,21 @@ export function describeDataFreshness(reports: ReportsByKind): string | null {
   })
 
   return parts.length === 0 ? null : `Relatórios importados: ${parts.join(' · ')}.`
+}
+
+export function isDailyReport(info: ReportInfo): boolean {
+  return info.span === 'day' || (info.kind === 'orders' && info.firstOrderDate === info.lastOrderDate)
+}
+
+export function pickDefaultView(reports: ReportsByKind): 'day' | 'month' {
+  const latest = Object.values(reports)
+    .filter((info): info is ReportInfo => info !== undefined)
+    .sort(
+      (a, b) =>
+        (b.importedAt ?? 0) - (a.importedAt ?? 0) ||
+        b.importedOn.localeCompare(a.importedOn) ||
+        (a.kind === 'income' ? -1 : 1),
+    )[0]
+
+  return latest && isDailyReport(latest) ? 'day' : 'month'
 }

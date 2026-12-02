@@ -1,7 +1,7 @@
 import { Bar, BarChart, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import type { MonthPoint } from '../../services/calculations/monthlySeries'
-import type { Month } from '../../services/calculations/monthReport'
+import type { PeriodPoint } from '../../services/calculations/dayReport'
 import { formatCurrency } from '../../services/format/currency'
+import { formatDate } from '../../services/format/date'
 import { formatMonth, formatShortMonth } from '../../services/format/monthMessages'
 import { sectionTitleClass } from '../ui/styles'
 
@@ -13,8 +13,11 @@ const PARTIAL_MIN_HEIGHT = 14
 const formatAxis = (value: number) =>
   `R$\u00a0${new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 }).format(value)}`
 
-interface ChartRow extends MonthPoint {
+type Unit = 'month' | 'day'
+
+interface ChartRow extends PeriodPoint {
   label: string
+  title: string
   sales: number
   gain: number | undefined
   partial: boolean
@@ -28,7 +31,7 @@ function ChartTooltip({ row }: { row: ChartRow | undefined }) {
     <div className="min-w-48 rounded-lg border border-slate-200 bg-surface text-sm shadow-md">
       <div className="flex justify-between gap-4 border-b border-slate-200 px-3 py-2">
         <span className="font-semibold">
-          {formatMonth(row.month)}
+          {row.title}
           {row.partial && ' (parcial)'}
         </span>
         <span className="text-slate-600">
@@ -62,49 +65,66 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   )
 }
 
-interface MonthTickProps {
-  x: number | string
-  y: number | string
-  label: string
-  partial: boolean
-}
-
-function MonthTick({ x, y, label, partial }: MonthTickProps) {
+function PeriodTick({ x, y, label, partialText }: { x: number | string; y: number | string; label: string; partialText: string | null }) {
   return (
     <text x={x} y={y} textAnchor="middle" fontSize={12} className="recharts-cartesian-axis-tick-value">
       <tspan x={x} dy="0.9em">
         {label}
       </tspan>
-      {partial && (
+      {partialText && (
         <tspan x={x} dy="1.2em">
-          parcial
+          {partialText}
         </tspan>
       )}
     </text>
   )
 }
 
-function barStyle(row: ChartRow, color: string, selected: Month) {
+function barStyle(row: ChartRow, color: string, selected: string) {
   if (row.partial) {
     return { fill: color, fillOpacity: 0.3, stroke: color, strokeWidth: 1.5, strokeDasharray: '4 3' }
   }
-  return { fill: color, fillOpacity: row.month === selected ? 1 : 0.65 }
+  return { fill: color, fillOpacity: row.id === selected ? 1 : 0.65 }
 }
 
-interface MonthlyChartProps {
-  series: MonthPoint[]
-  selected: Month
-  currentMonth: Month
-  onSelect: (month: Month) => void
+const words = {
+  month: {
+    title: 'Vendas e lucro mês a mês',
+    each: 'de cada mês',
+    pick: 'um mês',
+    tick: 'parcial',
+    short: formatShortMonth,
+    full: formatMonth,
+    partialLegend: (value: string) => `Mês parcial: ${value} em vendas até agora`,
+  },
+  day: {
+    title: 'Vendas e lucro dia a dia',
+    each: 'de cada dia',
+    pick: 'um dia',
+    tick: 'hoje',
+    short: (id: string) => formatDate(id).slice(0, 5),
+    full: formatDate,
+    partialLegend: (value: string) => `Hoje, dia em andamento: ${value} em vendas até agora`,
+  },
 }
 
-export function MonthlyChart({ series, selected, currentMonth, onSelect }: MonthlyChartProps) {
+interface PeriodChartProps {
+  series: PeriodPoint[]
+  selected: string
+  partialId: string | null
+  unit: Unit
+  onSelect: (id: string) => void
+}
+
+export function PeriodChart({ series, selected, partialId, unit, onSelect }: PeriodChartProps) {
+  const text = words[unit]
   const data: ChartRow[] = series.map((point) => ({
     ...point,
-    label: formatShortMonth(point.month),
+    label: text.short(point.id),
+    title: text.full(point.id),
     sales: point.revenue / 100,
     gain: point.profit === null ? undefined : point.profit / 100,
-    partial: point.month === currentMonth,
+    partial: point.id === partialId,
   }))
   const partialRow = data.find((row) => row.partial)
   const partialLabel = partialRow?.label
@@ -112,9 +132,9 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
   const hasLoss = series.some((point) => point.profit !== null && point.profit < 0)
 
   return (
-    <section aria-labelledby="grafico-meses" className="relative min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-card p-5">
-      <h2 id="grafico-meses" className={sectionTitleClass}>
-        Vendas e lucro mês a mês
+    <section aria-labelledby="grafico-periodo" className="relative min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-card p-5">
+      <h2 id="grafico-periodo" className={sectionTitleClass}>
+        {text.title}
       </h2>
       <div className="mt-2 flex flex-wrap gap-4 text-sm text-slate-600">
         <LegendItem color={SALES_COLOR} label="Vendas" />
@@ -123,14 +143,14 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
         {partialRow && (
           <span className="flex items-center gap-2">
             <span aria-hidden="true" className="h-3 w-3 rounded-sm border border-dashed border-slate-700" />
-            Mês parcial: {formatCurrency(partialRow.revenue)} em vendas até agora
+            {text.partialLegend(formatCurrency(partialRow.revenue))}
           </span>
         )}
       </div>
 
       <div
         role="img"
-        aria-label="Gráfico de barras com vendas e lucro de cada mês. Os mesmos números estão na tabela a seguir."
+        aria-label={`Gráfico de barras com vendas e lucro ${text.each}. Os mesmos números estão na tabela a seguir.`}
         className="mt-4 h-80 cursor-pointer"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -141,7 +161,7 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
             onClick={(state) => {
               if (state?.activeTooltipIndex === undefined || state.activeTooltipIndex === null) return
               const row = data[Number(state.activeTooltipIndex)]
-              if (row && row.orders > 0) onSelect(row.month)
+              if (row && row.orders > 0) onSelect(row.id)
             }}
           >
             <XAxis
@@ -149,7 +169,12 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
               height={partialLabel ? 40 : 30}
               tickLine={false}
               tick={({ x, y, payload }) => (
-                <MonthTick x={x} y={y} label={String(payload.value)} partial={payload.value === partialLabel} />
+                <PeriodTick
+                  x={x}
+                  y={y}
+                  label={String(payload.value)}
+                  partialText={payload.value === partialLabel ? text.tick : null}
+                />
               )}
             />
             <YAxis tickFormatter={formatAxis} width={80} tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
@@ -162,13 +187,13 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
             />
             <Bar dataKey="sales" fill={SALES_COLOR} maxBarSize={32} minPointSize={minHeight} radius={[4, 4, 0, 0]}>
               {data.map((row) => (
-                <Cell key={row.month} {...barStyle(row, SALES_COLOR, selected)} />
+                <Cell key={row.id} {...barStyle(row, SALES_COLOR, selected)} />
               ))}
             </Bar>
             <Bar dataKey="gain" fill={PROFIT_COLOR} maxBarSize={32} minPointSize={minHeight} radius={[4, 4, 0, 0]}>
               {data.map((row) => (
                 <Cell
-                  key={row.month}
+                  key={row.id}
                   {...barStyle(row, (row.gain ?? 0) < 0 ? LOSS_COLOR : PROFIT_COLOR, selected)}
                 />
               ))}
@@ -179,20 +204,20 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
 
       <div className="sr-only">
         <table>
-          <caption>Vendas e lucro de cada mês</caption>
+          <caption>Vendas e lucro {text.each}</caption>
           <thead>
             <tr>
-              <th scope="col">Mês</th>
+              <th scope="col">{unit === 'month' ? 'Mês' : 'Dia'}</th>
               <th scope="col">Vendas</th>
               <th scope="col">Lucro</th>
             </tr>
           </thead>
           <tbody>
             {series.map((point) => (
-              <tr key={point.month}>
+              <tr key={point.id}>
                 <th scope="row">
-                  {formatMonth(point.month)}
-                  {point.month === currentMonth && ' (parcial)'}
+                  {text.full(point.id)}
+                  {point.id === partialId && ' (parcial)'}
                 </th>
                 <td>{formatCurrency(point.revenue)}</td>
                 <td>{point.profit === null ? 'Falta valor de compra' : formatCurrency(point.profit)}</td>
@@ -202,7 +227,7 @@ export function MonthlyChart({ series, selected, currentMonth, onSelect }: Month
         </table>
       </div>
       <p className="mt-2 text-sm text-slate-600">
-        Clique em um mês para ver os números dele.
+        Clique em {text.pick} para ver os números dele.
         {series.some((point) => point.profit === null) && ' A barra de lucro aparece depois que você informa o valor de compra.'}
       </p>
     </section>

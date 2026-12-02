@@ -5,7 +5,9 @@ import {
   describeDataFreshness,
   describeReport,
   describeReportSummary,
+  isDailyReport,
   parseReportFileName,
+  pickDefaultView,
 } from './reportInfo'
 
 const order = (id: string, createdDate: string): Order => ({
@@ -105,5 +107,47 @@ describe('textos', () => {
   it('mostra até quando vão os dados de cada relatório', () => {
     expect(describeDataFreshness({ orders: info })).toBe('Relatórios importados: Pedidos (a enviar): 02/11/2026 a 02/12/2026.')
     expect(describeDataFreshness({})).toBeNull()
+  })
+})
+
+describe('visão do dia ou do mês', () => {
+  const base: ReportInfo = {
+    kind: 'orders',
+    scope: 'a enviar',
+    start: '2026-11-02',
+    end: '2026-12-02',
+    span: 'month',
+    orderCount: 4,
+    firstOrderDate: '2026-12-02',
+    lastOrderDate: '2026-12-02',
+    importedOn: '2026-12-02',
+    importedAt: 200,
+  }
+  const income: ReportInfo = {
+    ...base,
+    kind: 'income',
+    scope: null,
+    firstOrderDate: '2026-09-02',
+    lastOrderDate: '2026-11-30',
+    importedAt: 100,
+  }
+
+  it('relatório de pedidos com vendas de um dia só é do dia, mesmo com período grande no nome', () => {
+    expect(isDailyReport(base)).toBe(true)
+    expect(isDailyReport({ ...base, firstOrderDate: '2026-12-01' })).toBe(false)
+  })
+
+  it('relatório Minha Renda só é do dia se o período for de um dia', () => {
+    expect(isDailyReport(income)).toBe(false)
+    expect(isDailyReport({ ...income, span: 'day' })).toBe(true)
+  })
+
+  it('abre na visão do último relatório importado', () => {
+    expect(pickDefaultView({ income, orders: base })).toBe('day')
+    expect(pickDefaultView({ income: { ...income, importedAt: 300 }, orders: base })).toBe('month')
+  })
+
+  it('sem relatórios, mostra o mês', () => {
+    expect(pickDefaultView({})).toBe('month')
   })
 })
