@@ -5,6 +5,7 @@ import { ProfitChart } from '../components/profit/ProfitChart'
 import { ProfitTable } from '../components/profit/ProfitTable'
 import { cardClass, inputClass, labelClass } from '../components/ui/styles'
 import { useOrdersAndCosts } from '../hooks/useOrdersAndCosts'
+import { useView } from '../hooks/useView'
 import { filterOrdersByPeriod } from '../services/calculations/periods'
 import { getProductPeriodPresets } from '../services/calculations/productPresets'
 import { findLosers, sortProducts, type ProductSortKey } from '../services/calculations/productSort'
@@ -29,9 +30,12 @@ export function ProfitByProductPage() {
     return data.orders.reduce((min, order) => (order.createdDate < min ? order.createdDate : min), today)
   }, [data, today])
 
-  const presets = useMemo(() => getProductPeriodPresets(today, firstOrderDate), [today, firstOrderDate])
+  const { view } = useView()
+  const presets = useMemo(() => getProductPeriodPresets(today, firstOrderDate, view), [today, firstOrderDate, view])
 
-  const [presetId, setPresetId] = useState('mes')
+  const [choice, setChoice] = useState<{ id: string; view: string } | null>(null)
+  const presetId = choice && (choice.id === 'custom' || choice.view === view) ? choice.id : presets[0].id
+  const setPresetId = (id: string) => setChoice({ id, view })
   const [custom, setCustom] = useState<PeriodInput>({ start: `${today.slice(0, 4)}-01-01`, end: today })
   const [sortKey, setSortKey] = useState<ProductSortKey>('profit')
 

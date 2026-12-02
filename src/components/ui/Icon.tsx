@@ -1,4 +1,5 @@
 const paths = {
+  download: 'M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4',
   panel: 'M4 5h16v14H4zM9 5v14',
   sliders: 'M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4',
   wallet: 'M5 6h12v3M5 6a2 2 0 0 0 0 4h15v9H5a2 2 0 0 1-2-2V8m13 6.5h.01',

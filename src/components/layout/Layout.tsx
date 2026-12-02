@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { ViewProvider } from '../../app/ViewProvider'
 import { useDataMode } from '../../hooks/useDataMode'
 import { Icon } from '../ui/Icon'
 import { focusClass } from '../ui/styles'
 import { DataModeBar } from './DataModeBar'
 import { NavMenu } from './NavMenu'
 import { ThemeToggle } from './ThemeToggle'
+import { ViewSwitch } from './ViewSwitch'
 import { UserBadge } from './UserBadge'
 
 const MENU_KEY = 'lucro-claro-menu'
@@ -32,7 +34,7 @@ function Brand({ isDemo, compact = false }: { isDemo: boolean; compact?: boolean
   )
 }
 
-export function Layout() {
+function Shell() {
   const { ready, storageError, isDemo } = useDataMode()
   const { key } = useLocation()
   const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null)
@@ -96,11 +98,12 @@ export function Layout() {
               <Brand isDemo={isDemo} />
             </div>
             <div className="flex items-center gap-1 md:ml-auto">
+              <ViewSwitch />
               <ThemeToggle />
               <Link
-                to="/produtos?aba=taxas"
-                aria-label="Custos e taxas"
-                title="Custos e taxas"
+                to="/configuracoes"
+                aria-label="Configurações"
+                title="Configurações"
                 className={`flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 ${focusClass}`}
               >
                 <Icon name="sliders" className="h-5 w-5" />
@@ -131,5 +134,13 @@ export function Layout() {
         </main>
       </div>
     </div>
+  )
+}
+
+export function Layout() {
+  return (
+    <ViewProvider>
+      <Shell />
+    </ViewProvider>
   )
 }

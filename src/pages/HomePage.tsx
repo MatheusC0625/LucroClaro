@@ -14,7 +14,6 @@ import { AnimatedMoney } from '../components/ui/AnimatedMoney'
 import { Tabs } from '../components/ui/Tabs'
 import {
   cardClass,
-  focusClass,
   inputClass,
   linkClass,
   primaryButtonClass,
@@ -23,6 +22,7 @@ import {
 } from '../components/ui/styles'
 import { useDataMode } from '../hooks/useDataMode'
 import { useHomeData } from '../hooks/useHomeData'
+import { useView } from '../hooks/useView'
 import { findUnregisteredProducts } from '../services/calculations/catalog'
 import {
   buildDailySeries,
@@ -49,23 +49,17 @@ import { describeMargin, describeProfitChange, type ProfitComparison } from '../
 import { formatDate } from '../services/format/date'
 import { formatMonth } from '../services/format/monthMessages'
 import type { ImportNotice } from '../services/import/autoImport'
-import { describeDataFreshness, pickDefaultView } from '../services/import/reportInfo'
+import { describeDataFreshness } from '../services/import/reportInfo'
 import type { ISODate } from '../types/period'
 
-type View = 'day' | 'month'
-
-const viewOptions: { id: View; label: string }[] = [
-  { id: 'day', label: 'Dia' },
-  { id: 'month', label: 'Mês' },
-]
 
 export function HomePage() {
   const notice = useLocation().state as ImportNotice | null
   const { today, summary, goal, orders, context, reports, hasOrders, saveGoal, saveProduct } = useHomeData()
   const { isDemo, setMode } = useDataMode()
+  const { view } = useView()
   const [chosen, setChosen] = useState<Month | null>(null)
   const [chosenDay, setChosenDay] = useState<ISODate | null>(null)
-  const [chosenView, setChosenView] = useState<View | null>(null)
   const [openSku, setOpenSku] = useState<string | null>(null)
   const [tab, setTab] = useState('geral')
 
@@ -97,7 +91,6 @@ export function HomePage() {
   }
 
   const days = listDaysWithSales(orders)
-  const view: View = chosenView ?? pickDefaultView(reports)
   const isDay = view === 'day'
   const selectedMonth = chosen && months.includes(chosen) ? chosen : months[0]
   const selectedDay = chosenDay && days.includes(chosenDay) ? chosenDay : days[0]
@@ -320,21 +313,6 @@ export function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Greeting />
           <div className="flex flex-wrap items-center gap-2">
-            <div role="group" aria-label="Ver por" className="inline-flex gap-1 rounded-lg bg-slate-100 p-1">
-              {viewOptions.map((option) => (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={view === option.id}
-                  onClick={() => setChosenView(option.id)}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium ${focusClass} ${
-                    view === option.id ? 'bg-surface text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
             <label htmlFor="mes-escolhido" className="sr-only">
               {isDay ? 'Dia em detalhe' : 'Mês em detalhe'}
             </label>

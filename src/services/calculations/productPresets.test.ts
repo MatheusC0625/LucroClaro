@@ -27,3 +27,23 @@ describe('getProductPeriodPresets', () => {
     expect(january?.period).toEqual({ start: '2025-12-01', end: '2025-12-31' })
   })
 })
+
+describe('períodos na visão do dia', () => {
+  const presets = Object.fromEntries(
+    getProductPeriodPresets('2026-12-02', '2026-09-29', 'day').map((p) => [p.id, p.period]),
+  )
+
+  it('começa por hoje e ontem', () => {
+    expect(presets['hoje']).toEqual({ start: '2026-12-02', end: '2026-12-02' })
+    expect(presets['ontem']).toEqual({ start: '2026-12-01', end: '2026-12-01' })
+  })
+
+  it('os últimos 7 dias incluem hoje; a semana começa na segunda', () => {
+    expect(presets['7-dias']).toEqual({ start: '2026-11-26', end: '2026-12-02' })
+    expect(presets['semana']).toEqual({ start: '2026-11-30', end: '2026-12-02' })
+  })
+
+  it('não traz períodos de meses', () => {
+    expect(Object.keys(presets)).toEqual(['hoje', 'ontem', '7-dias', 'semana', 'tudo'])
+  })
+})

@@ -1,5 +1,6 @@
 import type { ISODate, Period } from '../../types/period'
 import { addDays } from '../format/date'
+import { getWeekPeriod } from './periods'
 
 export interface ProductPeriodPreset {
   id: string
@@ -10,7 +11,19 @@ export interface ProductPeriodPreset {
 export function getProductPeriodPresets(
   today: ISODate,
   firstOrderDate: ISODate | null,
+  view: 'day' | 'month' = 'month',
 ): ProductPeriodPreset[] {
+  if (view === 'day') {
+    const yesterday = addDays(today, -1)
+    return [
+      { id: 'hoje', label: 'Hoje', period: { start: today, end: today } },
+      { id: 'ontem', label: 'Ontem', period: { start: yesterday, end: yesterday } },
+      { id: '7-dias', label: 'Últimos 7 dias', period: { start: addDays(today, -6), end: today } },
+      { id: 'semana', label: 'Esta semana', period: { start: getWeekPeriod(today).start, end: today } },
+      { id: 'tudo', label: 'Tudo', period: { start: firstOrderDate ?? today, end: today } },
+    ]
+  }
+
   const monthStart = `${today.slice(0, 7)}-01`
   const previousMonthEnd = addDays(monthStart, -1)
 

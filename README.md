@@ -122,12 +122,11 @@ src/
 - O relatório "Minha Renda" **não informa a quantidade** vendida. O importador conta 1 unidade por produto e avisa na tela. O relatório de Pedidos traz a quantidade exata. O site reconhece o tipo e o período de cada arquivo pelo nome e pelos pedidos e, se o último relatório for de um dia só, a Início passa a falar do dia (hoje, a conta do dia, dia a dia) em vez do mês.
 - Os limites e as regras do MEI mostrados no app são uma ajuda de acompanhamento e não substituem um contador. Confirme no Portal do Empreendedor.
 - O relatório não informa a versão vendida (cor, tamanho, acessório). Cada venda vai para a versão cadastrada com o preço de venda mais próximo, então uma promoção grande pode classificar uma venda na versão errada.
-- Os dados ficam em um único navegador: trocar de computador exige importar de novo.
+- Os dados ficam em um único navegador. A tela **Configurações** gera um backup (arquivo `.json`, sem dados de compradores) para levar a outro computador.
 
 ## Próximos passos
 
 - **Integração com a API oficial da Shopee (Open Platform)**, trocando a importação manual por sincronização automática, como uma nova fonte de dados.
-- Exportar e importar um backup dos dados.
 - Remover produtos cadastrados e agrupar variações do mesmo produto.
 
 ## Autor

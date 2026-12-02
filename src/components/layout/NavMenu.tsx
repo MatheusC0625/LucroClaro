@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { navGroups } from '../../app/navigation'
+import { useView } from '../../hooks/useView'
 import { Icon } from '../ui/Icon'
 import { focusClass } from '../ui/styles'
 
@@ -7,6 +8,7 @@ const paths = navGroups.flatMap((group) => group.items.map((item) => item.path))
 
 export function NavMenu({ compact = false, onNavigate }: { compact?: boolean; onNavigate?: () => void }) {
   const { pathname, search } = useLocation()
+  const { view } = useView()
   const full = `${pathname}${search}`
   const current = paths.includes(full) ? full : pathname
 
@@ -32,7 +34,9 @@ export function NavMenu({ compact = false, onNavigate }: { compact?: boolean; on
                   }`}
                 >
                   <Icon name={item.icon} />
-                  <span className={compact ? 'sr-only' : ''}>{item.label}</span>
+                  <span className={compact ? 'sr-only' : ''}>
+                    {item.path === '/comparar' && view === 'day' ? 'Comparar dias' : item.label}
+                  </span>
                 </Link>
               </li>
             ))}
