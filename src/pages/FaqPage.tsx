@@ -176,11 +176,24 @@ export function FaqPage() {
         </Question>
       </Group>
 
+      <Group id="faq-notas" title="Nota fiscal">
+        <Question title="O site emite nota fiscal?">
+          <p>
+            Não. A{' '}
+            <Link to="/notas" className={linkClass}>
+              Ficha para notas
+            </Link>{' '}
+            organiza os dados de cada pedido, com botões de copiar, para você emitir no emissor que já usa. Solte nela o
+            relatório de Pedidos (A Enviar).
+          </p>
+        </Question>
+      </Group>
+
       <Group id="faq-dados" title="Seus dados">
         <Question title="Meus dados estão seguros?">
           <p>
             Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet. O importador não lê nome,
-            endereço nem dados de compradores.
+            endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas, e ela não guarda nada.
           </p>
         </Question>
         <Question title="Como levo meus dados para outro computador?">

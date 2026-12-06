@@ -4,6 +4,7 @@ import { ComparePage } from '../pages/ComparePage'
 import { FaqPage } from '../pages/FaqPage'
 import { HomePage } from '../pages/HomePage'
 import { ImportPage } from '../pages/ImportPage'
+import { InvoicePage } from '../pages/InvoicePage'
 import { MeiPage } from '../pages/MeiPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitByProductPage } from '../pages/ProfitByProductPage'
@@ -49,6 +50,10 @@ export const router = createBrowserRouter([
       {
         path: '/ajuda',
         element: <FaqPage />,
+      },
+      {
+        path: '/notas',
+        element: <InvoicePage />,
       },
       {
         path: '/configuracoes',

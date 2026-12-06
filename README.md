@@ -29,6 +29,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, vendas dia a dia e produtos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
 | **Perguntas frequentes** | Respostas para as dúvidas mais comuns: importar, dia ou mês, custos, MEI e backup |
+| **Ficha para notas** | A partir do relatório de Pedidos, mostra os dados de cada pedido com botões de copiar para emitir a nota fiscal |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
 
 ![Comparação entre dois meses, lado a lado](docs/comparar.png)
@@ -38,7 +39,7 @@ Há um botão de **tema claro (creme e laranja) ou escuro (neutro)** no topo. Na
 
 ## Privacidade em primeiro lugar
 
-Não existe servidor. O arquivo é lido no navegador, e os dados ficam salvos só no computador de quem usa (IndexedDB). Nada é enviado pela internet. O importador lê apenas as colunas necessárias: nome, dados bancários e usuários dos compradores presentes no relatório nunca são lidos nem guardados, e há um teste automatizado que garante isso.
+Não existe servidor. O arquivo é lido no navegador, e os dados ficam salvos só no computador de quem usa (IndexedDB). Nada é enviado pela internet. O importador lê apenas as colunas necessárias: nome, dados bancários e usuários dos compradores presentes no relatório nunca são lidos nem guardados, e há um teste automatizado que garante isso. A única tela que lê dados do comprador é a **Ficha para notas**, que os mostra para você digitar a nota e não os guarda em lugar nenhum.
 
 ## Como o lucro é calculado
 

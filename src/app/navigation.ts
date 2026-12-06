@@ -19,6 +19,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
     title: 'Loja',
     items: [
       { path: '/importar', label: 'Importar', icon: 'upload' },
+      { path: '/notas', label: 'Ficha para notas', icon: 'receipt' },
       { path: '/produtos', label: 'Produtos e custos', icon: 'box' },
       { path: '/mei', label: 'Controle MEI', icon: 'shield' },
     ],
