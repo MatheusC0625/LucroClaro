@@ -3,8 +3,8 @@ import { formatCpf, type FichaItem } from '../../services/invoice/ficha'
 import { invoiceFileName } from '../../services/invoice/fileName'
 import { formatDate } from '../../services/format/date'
 import type { InvoiceRecord } from '../../types/invoice'
-import { cardClass, inputClass, labelClass, secondaryButtonClass } from '../ui/styles'
-import { downloadXml } from './downloadXml'
+import { cardClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../ui/styles'
+import { downloadAllXml, downloadXml } from './downloadXml'
 import { OrderInfo } from './OrderInfo'
 
 interface SavedInvoicesProps {
@@ -23,6 +23,11 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
     plain(`${invoice.number} ${invoice.orderId} ${invoice.order.name} ${invoice.order.cpf} ${formatCpf(invoice.order.cpf)} ${invoice.accessKey}`).includes(wanted),
   )
 
+  function downloadShown() {
+    const inShippingOrder = shown.map((invoice) => invoice.order).sort((a, b) => a.shipBy.localeCompare(b.shipBy))
+    downloadAllXml(inShippingOrder, shown)
+  }
+
   if (invoices.length === 0) {
     return (
       <p className="text-slate-700">
@@ -33,11 +38,18 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="max-w-sm">
-        <label htmlFor="buscar-nota" className={labelClass}>
-          Buscar por nome, pedido, número da nota ou CPF
-        </label>
-        <input id="buscar-nota" className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="w-full max-w-sm">
+          <label htmlFor="buscar-nota" className={labelClass}>
+            Buscar por nome, pedido, número da nota ou CPF
+          </label>
+          <input id="buscar-nota" className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />
+        </div>
+        {shown.length > 0 && (
+          <button type="button" className={primaryButtonClass} onClick={downloadShown}>
+            {wanted ? 'Baixar as encontradas' : 'Baixar todas as notas'} ({shown.length})
+          </button>
+        )}
       </div>
 
       {shown.length === 0 && <p className="text-slate-700">Nenhuma nota encontrada.</p>}
