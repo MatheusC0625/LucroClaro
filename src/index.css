@@ -10,6 +10,8 @@
   --color-action-text: #f7f7f4;
   --color-on-brand: #ffffff;
   --color-meter: #c14e08;
+  --color-hero: #1c1b17;
+  --color-hero-line: #1c1b17;
 
   --color-brand-50: #fcefe4;
   --color-brand-100: #f6ddc8;
@@ -58,6 +60,8 @@ html.dark {
   --color-action-hover: #cfcfcf;
   --color-action-text: #171717;
   --color-meter: #22c55e;
+  --color-hero: #171717;
+  --color-hero-line: #2a2a2a;
 
   --color-slate-50: #1f1f1f;
   --color-slate-100: #262626;

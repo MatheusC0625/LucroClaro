@@ -5,6 +5,7 @@ import { ChampionsCard } from '../components/home/ChampionsCard'
 import { GoalsCard } from '../components/home/GoalsCard'
 import { Greeting } from '../components/home/Greeting'
 import { MeiBlock } from '../components/home/MeiBlock'
+import { MobileSummary, type SummaryNote } from '../components/home/MobileSummary'
 import { MonthMath } from '../components/home/MonthMath'
 import { PeriodChart } from '../components/home/PeriodChart'
 import { PeriodCard } from '../components/home/PeriodCard'
@@ -158,6 +159,17 @@ export function HomePage() {
   const discounts = waitingForCosts ? shopeeKept : report.summary.revenue - report.summary.profit
   const orderWord = report.summary.orderCount === 1 ? 'pedido' : 'pedidos'
   const freshness = describeDataFreshness(reports)
+  const profitTitle = waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'
+  const profitNote: SummaryNote | null = waitingForCosts
+    ? {
+        text: `Informe o valor de compra ${missing === 1 ? 'do produto' : `dos ${missing} produtos`} para ver o lucro.`,
+        tone: 'neutral',
+      }
+    : !comparison
+      ? null
+      : holdNote
+        ? { text: holdNote, tone: 'neutral' }
+        : { text: describeProfitChange(report.summary.profit, comparison), tone: difference < 0 ? 'bad' : 'good' }
 
   const overview = (
     <div className="flex flex-col gap-4">
@@ -178,8 +190,18 @@ export function HomePage() {
         </section>
       )}
 
+      <MobileSummary
+        title={profitTitle}
+        cents={headline}
+        loss={loss}
+        note={profitNote}
+        margin={waitingForCosts ? null : report.summary.margin}
+        revenue={report.summary.revenue}
+        discounts={discounts}
+      />
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatBlock title={waitingForCosts ? 'Sobrou depois das taxas' : loss ? 'Prejuízo' : 'Lucro'} icon="wallet">
+        <StatBlock title={profitTitle} icon="wallet" className="hidden md:flex">
           <p className={`text-2xl font-bold ${loss ? 'text-red-700' : ''}`}>
             <AnimatedMoney cents={headline} />
           </p>
@@ -197,7 +219,7 @@ export function HomePage() {
           )}
         </StatBlock>
 
-        <StatBlock title="Vendas" icon="cart">
+        <StatBlock title="Vendas" icon="cart" className="hidden md:flex">
           <p className="text-2xl font-bold">
             <AnimatedMoney cents={report.summary.revenue} />
           </p>
@@ -206,7 +228,7 @@ export function HomePage() {
           </p>
         </StatBlock>
 
-        <StatBlock title="Descontos" icon="receipt">
+        <StatBlock title="Descontos" icon="receipt" className="hidden md:flex">
           <p className="text-2xl font-bold">
             <AnimatedMoney cents={discounts} />
           </p>
@@ -335,7 +357,7 @@ export function HomePage() {
                     </option>
                   ))}
             </select>
-            <Link to="/importar" className={primaryButtonClass}>
+            <Link to="/importar" className={`hidden md:inline-block ${primaryButtonClass}`}>
               Importar relatório
             </Link>
           </div>

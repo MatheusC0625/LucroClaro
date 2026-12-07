@@ -5,6 +5,7 @@ import { useDataMode } from '../../hooks/useDataMode'
 import { Icon } from '../ui/Icon'
 import { focusClass } from '../ui/styles'
 import { DataModeBar } from './DataModeBar'
+import { MobileNav } from './MobileNav'
 import { NavMenu } from './NavMenu'
 import { ThemeToggle } from './ThemeToggle'
 import { ViewSwitch } from './ViewSwitch'
@@ -85,15 +86,6 @@ function Shell() {
             >
               <Icon name="panel" />
             </button>
-            <button
-              type="button"
-              aria-expanded={menuOpen}
-              aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-              onClick={() => setMenuOpenAt(menuOpen ? null : key)}
-              className={`flex md:hidden ${iconButtonClass}`}
-            >
-              <Icon name={menuOpen ? 'close' : 'menu'} />
-            </button>
             <div className="mr-auto md:hidden">
               <Brand isDemo={isDemo} />
             </div>
@@ -110,15 +102,10 @@ function Shell() {
               </Link>
             </div>
           </div>
-          {menuOpen && (
-            <div className="max-h-[calc(100vh-4rem)] overflow-y-auto border-y border-slate-200 p-3 md:hidden">
-              <NavMenu onNavigate={() => setMenuOpenAt(null)} />
-            </div>
-          )}
         </header>
 
         <DataModeBar />
-        <main id="conteudo" className="mx-auto w-full max-w-7xl p-4 md:px-6">
+        <main id="conteudo" className="mx-auto w-full max-w-7xl p-4 pb-28 md:px-6 md:pb-4">
           {storageError ? (
             <p role="alert" className="max-w-prose text-red-800">
               Seu navegador não permitiu guardar dados neste site. Saia da aba
@@ -133,6 +120,12 @@ function Shell() {
           )}
         </main>
       </div>
+
+      <MobileNav
+        menuOpen={menuOpen}
+        onToggleMenu={() => setMenuOpenAt(menuOpen ? null : key)}
+        onCloseMenu={() => setMenuOpenAt(null)}
+      />
     </div>
   )
 }
