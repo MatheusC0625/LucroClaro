@@ -14,3 +14,7 @@ export function invoiceFileName(recipient: string, accessKey: string): string {
 
   return `${joined || `${accessKey}-nfe`}.xml`
 }
+
+export function numberedFileName(position: number, total: number, fileName: string): string {
+  return `${String(position).padStart(Math.max(2, String(total).length), '0')}-${fileName}`
+}

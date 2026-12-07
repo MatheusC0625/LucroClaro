@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatCpf } from './ficha'
-import { invoiceFileName } from './fileName'
+import { invoiceFileName, numberedFileName } from './fileName'
 
 describe('invoiceFileName', () => {
   it('junta o nome do destinatário sem espaços', () => {
@@ -14,6 +14,13 @@ describe('invoiceFileName', () => {
 
   it('usa a chave da nota quando não há nome', () => {
     expect(invoiceFileName('', '123')).toBe('123-nfe.xml')
+  })
+})
+
+describe('numberedFileName', () => {
+  it('numera para a pasta ficar na ordem da ficha', () => {
+    expect(numberedFileName(3, 25, 'PessoaExemplo.xml')).toBe('03-PessoaExemplo.xml')
+    expect(numberedFileName(7, 120, 'PessoaExemplo.xml')).toBe('007-PessoaExemplo.xml')
   })
 })
 

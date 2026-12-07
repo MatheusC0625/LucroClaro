@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { FileDropzone } from '../components/import/FileDropzone'
+import { downloadAllXml } from '../components/invoice/downloadXml'
 import { FichaCard } from '../components/invoice/FichaCard'
 import { resizeImage } from '../components/invoice/resizeImage'
 import { SavedInvoices } from '../components/invoice/SavedInvoices'
 import type { XmlFile } from '../components/invoice/XmlBox'
 import { Modal } from '../components/ui/Modal'
 import { PageHeader } from '../components/ui/PageHeader'
-import { dangerButtonClass, secondaryButtonClass } from '../components/ui/styles'
+import { dangerButtonClass, primaryButtonClass, secondaryButtonClass } from '../components/ui/styles'
 import { Tabs } from '../components/ui/Tabs'
 import { invoiceStore } from '../db/invoices'
 import { readSpreadsheetFile } from '../services/import/readSpreadsheet'
@@ -116,6 +117,7 @@ export function InvoicePage() {
 
   const isDone = (id: string) => done.includes(id) || invoices.some((invoice) => invoice.orderId === id)
   const finished = orders?.filter((order) => isDone(order.id)).length ?? 0
+  const attached = orders?.filter((order) => invoices.some((invoice) => invoice.orderId === order.id)).length ?? 0
 
   const issue = (
     <div className="flex flex-col gap-5">
@@ -138,6 +140,14 @@ export function InvoicePage() {
             </label>
             <button type="button" className={secondaryButtonClass} onClick={() => setOrders(null)}>
               Limpar a tela
+            </button>
+            <button
+              type="button"
+              className={`${primaryButtonClass} disabled:cursor-not-allowed disabled:opacity-50`}
+              disabled={attached === 0}
+              onClick={() => downloadAllXml(orders, invoices)}
+            >
+              Baixar todas as notas ({attached} de {orders.length})
             </button>
           </div>
 
