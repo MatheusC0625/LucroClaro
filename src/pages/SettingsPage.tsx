@@ -101,7 +101,7 @@ export function SettingsPage() {
           </h2>
           <p className="mt-1 text-sm text-slate-700">
             Seus dados ficam só neste navegador. Se você limpar o navegador ou trocar de computador, eles somem. O
-            backup é um arquivo com seus pedidos, produtos, custos e metas, sem nenhum dado de comprador. Guarde em um
+            backup é um arquivo com seus pedidos, produtos, custos e metas, sem nenhum dado de comprador (as notas guardadas na Ficha para notas não entram nele). Guarde em um
             lugar seguro, como o Google Drive.
           </p>
           <p className="mt-1 text-sm text-slate-600">O backup é dos seus dados reais, não da demonstração.</p>

@@ -70,6 +70,7 @@ describe('buildFicha', () => {
     })
     expect(orders[0].items[0]).toEqual({
       product: 'Chinelo Exemplo - Preto,35/36',
+      name: 'Chinelo Exemplo',
       quantity: '1',
       unit: '32,90',
       subtotal: '32,90',

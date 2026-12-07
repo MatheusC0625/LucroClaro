@@ -1,5 +1,6 @@
 export interface FichaItem {
   product: string
+  name: string
   quantity: string
   unit: string
   subtotal: string
@@ -18,6 +19,8 @@ export interface FichaOrder {
   city: string
   state: string
   cep: string
+  phone?: string
+  carrier?: string
   freight: string
   total: string
   items: FichaItem[]
@@ -122,6 +125,8 @@ export function buildFicha(headers: string[], rows: unknown[][]): FichaOrder[] {
         city: parts?.city || read(row, cityColumn),
         state: stateCode(parts?.state || read(row, column('UF'))),
         cep: digits(read(row, column('CEP'))),
+        phone: read(row, column('Telefone')),
+        carrier: read(row, column('Opção de envio')),
         freight: money(read(row, column('Taxa de envio pagas pelo comprador'))),
         total: money(read(row, column('Valor Total'))),
         items: [],
@@ -133,6 +138,7 @@ export function buildFicha(headers: string[], rows: unknown[][]): FichaOrder[] {
     const name = read(row, column('Nome do Produto'))
     order.items.push({
       product: variation ? `${name} - ${variation}` : name,
+      name,
       quantity: read(row, column('Quantidade')),
       unit: money(read(row, column('Preço acordado'))),
       subtotal: money(read(row, column('Subtotal do produto'))),

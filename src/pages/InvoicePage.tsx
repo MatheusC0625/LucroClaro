@@ -1,10 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { FileDropzone } from '../components/import/FileDropzone'
 import { FichaCard } from '../components/invoice/FichaCard'
+import { resizeImage } from '../components/invoice/resizeImage'
+import { SavedInvoices } from '../components/invoice/SavedInvoices'
+import type { XmlFile } from '../components/invoice/XmlBox'
+import { Modal } from '../components/ui/Modal'
 import { PageHeader } from '../components/ui/PageHeader'
-import { secondaryButtonClass } from '../components/ui/styles'
+import { dangerButtonClass, secondaryButtonClass } from '../components/ui/styles'
+import { Tabs } from '../components/ui/Tabs'
+import { invoiceStore } from '../db/invoices'
 import { readSpreadsheetFile } from '../services/import/readSpreadsheet'
-import { buildFicha, type FichaOrder } from '../services/invoice/ficha'
+import { buildFicha, type FichaItem, type FichaOrder } from '../services/invoice/ficha'
+import type { InvoiceRecord } from '../types/invoice'
 
 const DONE_KEY = 'lucro-claro-notas-emitidas'
 const MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -22,6 +29,26 @@ export function InvoicePage() {
   const [done, setDone] = useState<string[]>(readDone)
   const [hideDone, setHideDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [tab, setTab] = useState('emitir')
+  const [invoices, setInvoices] = useState<InvoiceRecord[]>([])
+  const [photos, setPhotos] = useState<Record<string, string>>({})
+  const [removing, setRemoving] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    Promise.all([invoiceStore.list(), invoiceStore.photos()])
+      .then(([savedInvoices, savedPhotos]) => {
+        if (cancelled) return
+        setInvoices(savedInvoices)
+        setPhotos(savedPhotos)
+      })
+      .catch(() => {
+        if (!cancelled) setError('Seu navegador não permitiu abrir as notas guardadas.')
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   async function handleFile(file: File) {
     setOrders(null)
@@ -39,7 +66,7 @@ export function InvoicePage() {
   }
 
   function toggle(id: string, checked: boolean) {
-    const next = checked ? [...done, id] : done.filter((other) => other !== id)
+    const next = checked ? [...done.filter((other) => other !== id), id] : done.filter((other) => other !== id)
     setDone(next)
     try {
       localStorage.setItem(DONE_KEY, JSON.stringify(next))
@@ -48,26 +75,47 @@ export function InvoicePage() {
     }
   }
 
-  const finished = orders?.filter((order) => done.includes(order.id)).length ?? 0
+  async function saveXml(order: FichaOrder, file: XmlFile) {
+    try {
+      await invoiceStore.save({
+        ...file.info,
+        orderId: order.id,
+        order,
+        xml: file.xml,
+        fileName: file.fileName,
+        savedAt: Date.now(),
+      })
+      setInvoices(await invoiceStore.list())
+      toggle(order.id, true)
+    } catch {
+      setError('Não consegui guardar a nota neste navegador.')
+    }
+  }
 
-  return (
-    <section className="flex max-w-3xl flex-col gap-5">
-      <PageHeader title="Ficha para notas">
-        Solte o relatório de Pedidos (A Enviar) e copie os dados de cada pedido para emitir a nota no emissor que você usa.
-      </PageHeader>
+  async function savePhoto(item: FichaItem, file: File) {
+    try {
+      const image = await resizeImage(file)
+      await invoiceStore.savePhoto({ key: item.product, image })
+      if (!photos[item.name]) await invoiceStore.savePhoto({ key: item.name, image })
+      setPhotos(await invoiceStore.photos())
+    } catch {
+      setError('Não consegui usar essa foto. Tente um arquivo JPG ou PNG.')
+    }
+  }
 
-      <p className="text-sm text-slate-700">
-        Esta tela mostra dados dos compradores. Eles ficam só enquanto a página está aberta: não são guardados, não
-        entram no backup e não saem do seu computador.
-      </p>
+  async function confirmRemove() {
+    if (!removing) return
+    await invoiceStore.remove(removing)
+    setInvoices(await invoiceStore.list())
+    setRemoving(null)
+  }
 
+  const isDone = (id: string) => done.includes(id) || invoices.some((invoice) => invoice.orderId === id)
+  const finished = orders?.filter((order) => isDone(order.id)).length ?? 0
+
+  const issue = (
+    <div className="flex flex-col gap-5">
       <FileDropzone onFile={handleFile} />
-
-      {error && (
-        <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">
-          {error}
-        </p>
-      )}
 
       {orders && (
         <>
@@ -90,17 +138,76 @@ export function InvoicePage() {
           </div>
 
           {orders.map((order, index) =>
-            hideDone && done.includes(order.id) ? null : (
+            hideDone && isDone(order.id) ? null : (
               <FichaCard
                 key={order.id}
                 order={order}
                 position={index + 1}
-                done={done.includes(order.id)}
+                done={isDone(order.id)}
                 onToggle={(checked) => toggle(order.id, checked)}
+                photos={photos}
+                onPhoto={savePhoto}
+                invoice={invoices.find((invoice) => invoice.orderId === order.id)}
+                usedKeys={invoices.filter((invoice) => invoice.orderId !== order.id).map((invoice) => invoice.accessKey)}
+                onSaveXml={(file) => saveXml(order, file)}
+                onRemoveXml={() => setRemoving(order.id)}
               />
             ),
           )}
         </>
+      )}
+    </div>
+  )
+
+  return (
+    <section className="flex max-w-3xl flex-col gap-5">
+      <PageHeader title="Ficha para notas">
+        Solte o relatório de Pedidos (A Enviar), clique em um dado para copiar e guarde o XML de cada nota.
+      </PageHeader>
+
+      <p className="text-sm text-slate-700">
+        Esta tela mostra dados dos compradores, e eles não saem do seu computador. O relatório só fica enquanto a página
+        está aberta. Ao <strong>anexar o XML</strong>, o site guarda neste navegador o pedido, o destinatário e a nota.
+        Isso não entra no backup: guarde também os arquivos XML originais em um lugar seguro.
+      </p>
+
+      {error && (
+        <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">
+          {error}
+        </p>
+      )}
+
+      <Tabs
+        label="Ficha para notas"
+        activeId={tab}
+        onChange={setTab}
+        tabs={[
+          { id: 'emitir', label: 'Emitir', content: issue },
+          {
+            id: 'guardadas',
+            label: `Notas guardadas (${invoices.length})`,
+            content: (
+              <SavedInvoices invoices={invoices} photos={photos} onPhoto={savePhoto} onRemove={setRemoving} />
+            ),
+          },
+        ]}
+      />
+
+      {removing && (
+        <Modal title="Apagar esta nota?" onClose={() => setRemoving(null)}>
+          <p className="text-sm">
+            O XML e os dados do pedido {removing} serão apagados deste navegador. Se você não tiver o arquivo guardado em
+            outro lugar, não dá para recuperar.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <button type="button" className={secondaryButtonClass} onClick={() => setRemoving(null)}>
+              Cancelar
+            </button>
+            <button type="button" className={dangerButtonClass} onClick={confirmRemove}>
+              Apagar a nota
+            </button>
+          </div>
+        </Modal>
       )}
     </section>
   )

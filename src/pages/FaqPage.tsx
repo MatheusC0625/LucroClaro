@@ -183,8 +183,22 @@ export function FaqPage() {
             <Link to="/notas" className={linkClass}>
               Ficha para notas
             </Link>{' '}
-            organiza os dados de cada pedido, com botões de copiar, para você emitir no emissor que já usa. Solte nela o
+            organiza os dados de cada pedido como na tela da Shopee (clique em um dado para copiar), para você emitir no emissor que já usa. Solte nela o
             relatório de Pedidos (A Enviar).
+          </p>
+        </Question>
+        <Question title="Como guardo o XML das notas e a foto dos produtos?">
+          <p>
+            Na Ficha para notas, use <strong>Anexar XML da nota</strong> no pedido. Ele passa a aparecer na aba Notas
+            guardadas, onde dá para buscar e baixar o arquivo. O site avisa se o CPF da nota não for o do pedido.
+          </p>
+          <p>
+            Para a foto, clique em <strong>Adicionar foto</strong> ao lado do produto e escolha a imagem. Basta uma vez
+            por produto.
+          </p>
+          <p>
+            As notas ficam só neste navegador e não entram no backup. Guarde também os arquivos XML originais, porque a
+            lei exige que eles sejam conservados.
           </p>
         </Question>
       </Group>
@@ -193,7 +207,7 @@ export function FaqPage() {
         <Question title="Meus dados estão seguros?">
           <p>
             Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet. O importador não lê nome,
-            endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas, e ela não guarda nada.
+            endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas. Ela só guarda os pedidos em que você anexar o XML da nota.
           </p>
         </Question>
         <Question title="Como levo meus dados para outro computador?">
