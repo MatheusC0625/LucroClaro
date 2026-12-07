@@ -8,6 +8,8 @@ export interface InvoiceInfo {
   protocol: string
   authorized: boolean
   recipientDocument: string
+  recipientName?: string
+  productsTotal?: string
   total: string
 }
 

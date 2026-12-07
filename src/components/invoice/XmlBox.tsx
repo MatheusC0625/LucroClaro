@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react'
+import type { FichaOrder } from '../../services/invoice/ficha'
 import { checkInvoice, parseInvoiceXml } from '../../services/invoice/xml'
 import { formatDate } from '../../services/format/date'
 import type { InvoiceInfo, InvoiceRecord } from '../../types/invoice'
@@ -14,15 +15,16 @@ export interface XmlFile {
 }
 
 interface XmlBoxProps {
-  orderDocument: string
+  order: FichaOrder
   usedKeys: string[]
   saved: InvoiceRecord | undefined
   onSave: (file: XmlFile) => void
   onRemove: () => void
 }
 
-export function XmlBox({ orderDocument, usedKeys, saved, onSave, onRemove }: XmlBoxProps) {
+export function XmlBox({ order, usedKeys, saved, onSave, onRemove }: XmlBoxProps) {
   const [error, setError] = useState<string | null>(null)
+  const [refused, setRefused] = useState<string[]>([])
   const [pending, setPending] = useState<{ file: XmlFile; problems: string[] } | null>(null)
 
   async function choose(event: ChangeEvent<HTMLInputElement>) {
@@ -31,6 +33,7 @@ export function XmlBox({ orderDocument, usedKeys, saved, onSave, onRemove }: Xml
     if (!file) return
 
     setError(null)
+    setRefused([])
     setPending(null)
     if (file.size > MAX_XML_BYTES) {
       setError('O arquivo é grande demais para ser o XML de uma nota.')
@@ -44,8 +47,9 @@ export function XmlBox({ orderDocument, usedKeys, saved, onSave, onRemove }: Xml
     }
 
     const chosen = { info: result.info, xml, fileName: file.name }
-    const problems = checkInvoice(result.info, orderDocument, usedKeys)
-    if (problems.length > 0) setPending({ file: chosen, problems })
+    const { errors, warnings } = checkInvoice(result.info, order, usedKeys)
+    if (errors.length > 0) setRefused(errors)
+    else if (warnings.length > 0) setPending({ file: chosen, problems: warnings })
     else onSave(chosen)
   }
 
@@ -92,6 +96,15 @@ export function XmlBox({ orderDocument, usedKeys, saved, onSave, onRemove }: Xml
               Cancelar
             </button>
           </div>
+        </div>
+      )}
+
+      {refused.length > 0 && !saved && (
+        <div role="alert" className="flex flex-col gap-1 rounded-md bg-red-50 p-3 text-sm text-red-900">
+          <p className="font-semibold">Nota recusada, não foi guardada.</p>
+          {refused.map((reason) => (
+            <p key={reason}>{reason}</p>
+          ))}
         </div>
       )}
 

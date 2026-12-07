@@ -82,6 +82,18 @@ export function splitAddress(full: string, district: string) {
   }
 }
 
+const toCents = (value: string) => Math.round(Number(value.replace(',', '.')) * 100)
+
+export function orderSubtotalCents(order: FichaOrder): number | null {
+  let sum = 0
+  for (const item of order.items) {
+    if (item.subtotal) sum += toCents(item.subtotal)
+    else if (item.unit && Number(item.quantity) > 0) sum += toCents(item.unit) * Number(item.quantity)
+    else return null
+  }
+  return order.items.length > 0 ? sum : null
+}
+
 export function formatShipBy(raw: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/.exec(raw)
   if (!match) return raw

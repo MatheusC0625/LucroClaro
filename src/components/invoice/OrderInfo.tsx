@@ -1,4 +1,4 @@
-import type { FichaItem, FichaOrder } from '../../services/invoice/ficha'
+import { orderSubtotalCents, type FichaItem, type FichaOrder } from '../../services/invoice/ficha'
 import { CopyText } from './CopyText'
 import { InfoSection } from './InfoSection'
 import { ProductLine } from './ProductLine'
@@ -20,6 +20,9 @@ export function OrderInfo({ order, photos, onPhoto }: OrderInfoProps) {
     { label: 'CEP', value: order.cep },
   ].filter((part) => part.value)
   const total = order.items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)
+
+  const cents = orderSubtotalCents(order)
+  const subtotal = cents === null ? '' : (cents / 100).toFixed(2).replace('.', ',')
 
   return (
     <div className="flex flex-col gap-5">
@@ -73,8 +76,13 @@ export function OrderInfo({ order, photos, onPhoto }: OrderInfoProps) {
         </p>
       </InfoSection>
 
-      {(order.total || order.freight) && (
+      {(subtotal || order.total || order.freight) && (
         <InfoSection icon="receipt" title="Valores">
+          {subtotal && (
+            <p>
+              Subtotal dos produtos: R$ <CopyText label="subtotal dos produtos" value={subtotal} />
+            </p>
+          )}
           {order.total && (
             <p>
               Valor total: R$ <CopyText label="valor total" value={order.total} />

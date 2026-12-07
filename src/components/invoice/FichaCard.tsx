@@ -52,7 +52,7 @@ export function FichaCard({
       <OrderInfo order={order} photos={photos} onPhoto={onPhoto} />
 
       <XmlBox
-        orderDocument={order.cpf}
+        order={order}
         usedKeys={usedKeys}
         saved={invoice}
         onSave={onSaveXml}
