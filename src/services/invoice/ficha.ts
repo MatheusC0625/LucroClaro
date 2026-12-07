@@ -94,6 +94,10 @@ export function orderSubtotalCents(order: FichaOrder): number | null {
   return order.items.length > 0 ? sum : null
 }
 
+export function formatCpf(document: string): string {
+  return document.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4')
+}
+
 export function formatShipBy(raw: string): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/.exec(raw)
   if (!match) return raw

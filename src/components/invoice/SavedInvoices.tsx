@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { FichaItem } from '../../services/invoice/ficha'
+import { formatCpf, type FichaItem } from '../../services/invoice/ficha'
+import { invoiceFileName } from '../../services/invoice/fileName'
 import { formatDate } from '../../services/format/date'
 import type { InvoiceRecord } from '../../types/invoice'
 import { cardClass, inputClass, labelClass, secondaryButtonClass } from '../ui/styles'
@@ -19,7 +20,7 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
   const [search, setSearch] = useState('')
   const wanted = plain(search.trim())
   const shown = invoices.filter((invoice) =>
-    plain(`${invoice.number} ${invoice.orderId} ${invoice.order.name} ${invoice.order.cpf} ${invoice.accessKey}`).includes(wanted),
+    plain(`${invoice.number} ${invoice.orderId} ${invoice.order.name} ${invoice.order.cpf} ${formatCpf(invoice.order.cpf)} ${invoice.accessKey}`).includes(wanted),
   )
 
   if (invoices.length === 0) {
@@ -59,6 +60,8 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
           <p className="break-all text-xs text-slate-600">
             Chave: {invoice.accessKey}
             {invoice.protocol && ` · Protocolo: ${invoice.protocol}`}
+            <br />
+            Arquivo: {invoiceFileName(invoice.order.name, invoice.accessKey)}
           </p>
 
           <div className="flex flex-wrap gap-2">

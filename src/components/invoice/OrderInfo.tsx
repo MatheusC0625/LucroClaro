@@ -1,4 +1,4 @@
-import { orderSubtotalCents, type FichaItem, type FichaOrder } from '../../services/invoice/ficha'
+import { formatCpf, orderSubtotalCents, type FichaItem, type FichaOrder } from '../../services/invoice/ficha'
 import { CopyText } from './CopyText'
 import { InfoSection } from './InfoSection'
 import { ProductLine } from './ProductLine'
@@ -55,7 +55,7 @@ export function OrderInfo({ order, photos, onPhoto }: OrderInfoProps) {
       </InfoSection>
 
       <InfoSection icon="idcard" title="CPF">
-        <CopyText label="CPF" value={order.cpf} />
+        <CopyText label="CPF" value={order.cpf} shown={formatCpf(order.cpf)} />
       </InfoSection>
 
       <InfoSection icon="truck" title="Informação de logística">

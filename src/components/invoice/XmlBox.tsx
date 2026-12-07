@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from 'react'
 import type { FichaOrder } from '../../services/invoice/ficha'
+import { invoiceFileName } from '../../services/invoice/fileName'
 import { checkInvoice, parseInvoiceXml } from '../../services/invoice/xml'
 import { formatDate } from '../../services/format/date'
 import type { InvoiceInfo, InvoiceRecord } from '../../types/invoice'
@@ -59,6 +60,9 @@ export function XmlBox({ order, usedKeys, saved, onSave, onRemove }: XmlBoxProps
         <>
           <p className="text-sm font-semibold text-green-800">
             Nota nº {saved.number} guardada{saved.issuedOn && `, emitida em ${formatDate(saved.issuedOn)}`}.
+          </p>
+          <p className="break-all text-sm text-slate-600">
+            Arquivo: {invoiceFileName(saved.order.name, saved.accessKey)}
           </p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={secondaryButtonClass} onClick={() => downloadXml(saved)}>

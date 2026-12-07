@@ -11,6 +11,7 @@ import { Tabs } from '../components/ui/Tabs'
 import { invoiceStore } from '../db/invoices'
 import { readSpreadsheetFile } from '../services/import/readSpreadsheet'
 import { buildFicha, type FichaItem, type FichaOrder } from '../services/invoice/ficha'
+import { invoiceFileName } from '../services/invoice/fileName'
 import { colorOf, variationOf } from '../services/invoice/photos'
 import type { InvoiceRecord } from '../types/invoice'
 
@@ -86,7 +87,7 @@ export function InvoicePage() {
         orderId: order.id,
         order,
         xml: file.xml,
-        fileName: file.fileName,
+        fileName: invoiceFileName(order.name, file.info.accessKey),
         savedAt: Date.now(),
       })
       setInvoices(await invoiceStore.list())
