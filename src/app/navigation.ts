@@ -1,4 +1,5 @@
 import type { IconName } from '../components/ui/Icon'
+import { cloudEnabled } from '../services/cloud/instance'
 
 export interface NavItem {
   path: string
@@ -27,6 +28,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
   {
     title: 'Ajuda e configurações',
     items: [
+      ...(cloudEnabled ? [{ path: '/conta', label: 'Minha conta', icon: 'idcard' as const }] : []),
       { path: '/ajuda', label: 'Perguntas frequentes', icon: 'book' },
       { path: '/produtos?aba=extras', label: 'Custos extras', icon: 'tag' },
       { path: '/produtos?aba=taxas', label: 'Taxas da Shopee', icon: 'percent' },

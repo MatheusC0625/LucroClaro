@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { Layout } from '../components/layout/Layout'
+import { AccountPage } from '../pages/AccountPage'
 import { ComparePage } from '../pages/ComparePage'
 import { FaqPage } from '../pages/FaqPage'
 import { HomePage } from '../pages/HomePage'
@@ -58,6 +59,10 @@ export const router = createBrowserRouter([
       {
         path: '/configuracoes',
         element: <SettingsPage />,
+      },
+      {
+        path: '/conta',
+        element: <AccountPage />,
       },
       {
         path: '*',

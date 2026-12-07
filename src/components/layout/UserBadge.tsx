@@ -1,3 +1,4 @@
+import { useAccount } from '../../hooks/useAccount'
 import { useUserName } from '../../hooks/useUserName'
 
 function initials(name: string): string {
@@ -11,6 +12,7 @@ function initials(name: string): string {
 
 export function UserBadge({ compact }: { compact: boolean }) {
   const [name] = useUserName()
+  const { email } = useAccount()
 
   return (
     <div className={`flex items-center gap-3 px-1 ${compact ? 'justify-center' : ''}`}>
@@ -22,7 +24,7 @@ export function UserBadge({ compact }: { compact: boolean }) {
       </span>
       <span className={compact ? 'sr-only' : 'min-w-0 leading-tight'}>
         <span className="block truncate text-sm font-semibold">{name || 'Sua loja'}</span>
-        <span className="block text-xs text-slate-600">Dados só neste computador</span>
+        <span className="block text-xs text-slate-600">{email ? 'Conta conectada' : 'Dados só neste computador'}</span>
       </span>
     </div>
   )

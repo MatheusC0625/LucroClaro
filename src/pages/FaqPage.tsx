@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '../components/ui/Icon'
 import { PageHeader } from '../components/ui/PageHeader'
 import { cardClass, linkClass, sectionTitleClass } from '../components/ui/styles'
+import { cloudEnabled } from '../services/cloud/instance'
 
 function Question({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -204,9 +205,27 @@ export function FaqPage() {
       </Group>
 
       <Group id="faq-dados" title="Seus dados">
+        {cloudEnabled && (
+          <Question title="Como funciona a conta?">
+            <p>
+              Em{' '}
+              <Link to="/conta" className={linkClass}>
+                Minha conta
+              </Link>
+              , crie um acesso com e-mail e senha e entre com ele no computador e no celular. Pedidos, produtos, custos,
+              taxas e metas passam a ser guardados na conta e aparecem nos dois.
+            </p>
+            <p>
+              Notas fiscais guardadas, dados dos compradores e fotos não vão para a conta. Sem entrar, o site continua
+              funcionando só neste navegador.
+            </p>
+          </Question>
+        )}
         <Question title="Meus dados estão seguros?">
           <p>
-            Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet. O importador não lê nome,
+            {cloudEnabled
+              ? 'Sem conta, eles ficam só no seu navegador. Com conta, pedidos, produtos, custos e metas também são guardados no servidor, e só você acessa.'
+              : 'Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet.'} O importador não lê nome,
             endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas. Ela só guarda os pedidos em que você anexar o XML da nota.
           </p>
         </Question>

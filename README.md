@@ -41,6 +41,14 @@ Há um botão de **tema claro (creme e laranja) ou escuro (neutro)** no topo. Na
 
 Não existe servidor. O arquivo é lido no navegador, e os dados ficam salvos só no computador de quem usa (IndexedDB). Nada é enviado pela internet. O importador lê apenas as colunas necessárias: nome, dados bancários e usuários dos compradores presentes no relatório nunca são lidos nem guardados, e há um teste automatizado que garante isso. A única tela que lê dados do comprador é a **Ficha para notas**, que os mostra para você digitar a nota. Ela só guarda, neste navegador, os pedidos em que você anexar o XML da nota, e eles ficam fora do backup.
 
+## Conta opcional
+
+Com um projeto [Supabase](https://supabase.com) configurado, o site passa a oferecer conta com e-mail e senha para ver os mesmos dados no computador e no celular. Pedidos, produtos, custos, taxas e metas vão para a conta, protegidos por regras que só deixam cada pessoa ler a própria linha. Notas fiscais, dados de compradores e fotos continuam só no aparelho. Sem essa configuração, o site funciona como descrito acima.
+
+1. Crie um projeto no Supabase e rode `supabase/schema.sql` no editor SQL.
+2. Em Authentication, informe o endereço do site em URL Configuration.
+3. Copie `.env.example` para `.env.local` e preencha o endereço do projeto e a chave pública (nunca a chave secreta). Na Vercel, cadastre as duas variáveis.
+
 ## Como o lucro é calculado
 
 ```

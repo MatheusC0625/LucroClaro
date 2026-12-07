@@ -10,6 +10,7 @@ import {
 } from '../components/ui/styles'
 import { exportRealData, restoreRealData } from '../db/backup'
 import { useDataMode } from '../hooks/useDataMode'
+import { cloudEnabled } from '../services/cloud/instance'
 import {
   backupFileName,
   buildBackup,
@@ -100,7 +101,7 @@ export function SettingsPage() {
             Backup dos dados
           </h2>
           <p className="mt-1 text-sm text-slate-700">
-            Seus dados ficam só neste navegador. Se você limpar o navegador ou trocar de computador, eles somem. O
+            {cloudEnabled ? 'Sem entrar em uma conta, seus' : 'Seus'} dados ficam só neste navegador. Se você limpar o navegador ou trocar de computador, eles somem. O
             backup é um arquivo com seus pedidos, produtos, custos e metas, sem nenhum dado de comprador (as notas guardadas na Ficha para notas não entram nele). Guarde em um
             lugar seguro, como o Google Drive.
           </p>

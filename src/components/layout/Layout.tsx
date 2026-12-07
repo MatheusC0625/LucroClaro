@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { ViewProvider } from '../../app/ViewProvider'
+import { useAccount } from '../../hooks/useAccount'
 import { useDataMode } from '../../hooks/useDataMode'
 import { Icon } from '../ui/Icon'
 import { focusClass } from '../ui/styles'
 import { DataModeBar } from './DataModeBar'
 import { MobileNav } from './MobileNav'
 import { NavMenu } from './NavMenu'
+import { SyncBar } from './SyncBar'
 import { ThemeToggle } from './ThemeToggle'
 import { ViewSwitch } from './ViewSwitch'
 import { UserBadge } from './UserBadge'
@@ -37,6 +39,7 @@ function Brand({ isDemo, compact = false }: { isDemo: boolean; compact?: boolean
 
 function Shell() {
   const { ready, storageError, isDemo } = useDataMode()
+  const { revision } = useAccount()
   const { key } = useLocation()
   const [menuOpenAt, setMenuOpenAt] = useState<string | null>(null)
   const [collapsed, setCollapsed] = useState(readCollapsed)
@@ -105,6 +108,7 @@ function Shell() {
         </header>
 
         <DataModeBar />
+        <SyncBar />
         <main id="conteudo" className="mx-auto w-full max-w-7xl p-4 pb-28 md:px-6 md:pb-4">
           {storageError ? (
             <p role="alert" className="max-w-prose text-red-800">
@@ -112,7 +116,9 @@ function Shell() {
               anônima ou libere o armazenamento do site e recarregue a página.
             </p>
           ) : ready ? (
-            <Outlet />
+            <div key={revision}>
+              <Outlet />
+            </div>
           ) : (
             <p role="status" className="text-slate-600">
               Carregando seus dados...
