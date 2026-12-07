@@ -29,7 +29,7 @@ O Lucro Claro lê os relatórios exportados da Central do Vendedor e transforma 
 | **Comparar meses** | Dois meses lado a lado: pedidos, vendas, lucro, vendas dia a dia e produtos |
 | **Lucro por produto** | Tabela e gráfico com vendas, custos, lucro e margem, destacando o que dá prejuízo |
 | **Perguntas frequentes** | Respostas para as dúvidas mais comuns: importar, dia ou mês, custos, MEI e backup |
-| **Ficha para notas** | A partir do relatório de Pedidos, mostra cada pedido no formato da tela da Shopee, com clique para copiar, para emitir a nota fiscal, guarda o XML de cada nota e a foto de cada produto |
+| **Ficha para notas** | A partir do relatório de Pedidos, mostra cada pedido no formato da tela da Shopee, com clique para copiar, para emitir a nota fiscal, guarda o XML de cada nota e uma foto por cor de produto |
 | **Controle MEI** | Faturamento do ano contra o limite, alerta a partir de 80%, projeção e lembrete do DAS |
 
 ![Comparação entre dois meses, lado a lado](docs/comparar.png)

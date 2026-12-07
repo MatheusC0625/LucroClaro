@@ -3,6 +3,7 @@ import type { CostContext } from '../../services/calculations/profit'
 import type { Order } from '../../types/order'
 import type { Product } from '../../types/product'
 import { MoneyInput, NameInput } from '../ui/fields'
+import { ProductPhotos, type PhotoActions } from './ProductPhotos'
 import { cardClass, secondaryButtonClass } from '../ui/styles'
 import { UnitEstimateText } from './UnitEstimateText'
 import { VersionEditor } from './VersionEditor'
@@ -12,9 +13,13 @@ interface ProductItemProps {
   orders: Order[]
   context: CostContext
   onSave: (product: Product) => void
+  photoActions: PhotoActions
 }
 
-export function ProductItem({ product, orders, context, onSave }: ProductItemProps) {
+export function ProductItem({ product, orders, context, onSave, photoActions }: ProductItemProps) {
+  const reportNames = [
+    ...new Set(orders.flatMap((order) => order.items.filter((item) => item.sku === product.sku).map((item) => item.name))),
+  ]
   const versionCount = product.versions?.length ?? 0
   const [open, setOpen] = useState(false)
 
@@ -58,6 +63,12 @@ export function ProductItem({ product, orders, context, onSave }: ProductItemPro
           unitCost={product.unitCost}
         />
       )}
+      <ProductPhotos
+        sku={product.sku}
+        name={product.name}
+        names={reportNames.length > 0 ? reportNames : [product.name]}
+        {...photoActions}
+      />
       <div>
         <button
           type="button"

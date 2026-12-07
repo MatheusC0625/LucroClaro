@@ -35,12 +35,28 @@ describe('notas guardadas', () => {
     expect((await store.list()).map((item) => item.orderId)).toEqual(['A'])
   })
 
-  it('guarda uma foto por produto', async () => {
+  it('guarda uma foto por cor e permite trocar e apagar', async () => {
     const store = createInvoiceStore(new LucroClaroDatabase('notas-fotos'))
-    await store.savePhoto({ key: 'Chinelo', image: 'data:um' })
-    await store.savePhoto({ key: 'Chinelo', image: 'data:dois' })
+    await store.setPhoto('Chinelo', 'Preto', 'data:um')
+    await store.setPhoto('Chinelo', 'preto', 'data:dois')
+    await store.setPhoto('Chinelo', 'Branco', 'data:branco')
+    expect(await store.photos()).toEqual({ 'Chinelo - preto': 'data:dois', 'Chinelo - Branco': 'data:branco' })
 
-    expect(await store.photos()).toEqual({ Chinelo: 'data:dois' })
+    await store.removePhoto('Chinelo', 'Preto')
+    expect(await store.photos()).toEqual({ 'Chinelo - Branco': 'data:branco' })
+  })
+
+  it('anota as cores vistas no relatório sem apagar fotos', async () => {
+    const store = createInvoiceStore(new LucroClaroDatabase('notas-cores'))
+    await store.setPhoto('Chinelo', 'Branco', 'data:branco')
+    await store.rememberColors([
+      { name: 'Chinelo', product: 'Chinelo - Branco,35/36' },
+      { name: 'Chinelo', product: 'Chinelo - Preto,35/36' },
+      { name: 'Chinelo', product: 'Chinelo - Preto,39/40' },
+      { name: 'Meia', product: 'Meia' },
+    ])
+
+    expect(await store.photos()).toEqual({ 'Chinelo - Branco': 'data:branco', 'Chinelo - Preto': '' })
   })
 
   it('não vai para o backup, e restaurar um backup não apaga as notas', async () => {

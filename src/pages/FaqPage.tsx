@@ -193,8 +193,8 @@ export function FaqPage() {
             guardadas, onde dá para buscar e baixar o arquivo. O site avisa se o CPF da nota não for o do pedido.
           </p>
           <p>
-            Para a foto, clique em <strong>Adicionar foto</strong> ao lado do produto e escolha a imagem. Basta uma vez
-            por produto.
+            Para a foto, clique em <strong>Adicionar foto</strong> ao lado do produto, aqui na ficha ou em{' '}
+            <strong>Produtos e custos</strong>. Cada cor tem a sua foto, e ela vale para todos os tamanhos daquela cor.
           </p>
           <p>
             As notas ficam só neste navegador e não entram no backup. Guarde também os arquivos XML originais, porque a

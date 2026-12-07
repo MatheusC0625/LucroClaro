@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useProductPhotos } from '../../hooks/useProductPhotos'
 import type { UnregisteredProduct } from '../../services/calculations/catalog'
 import type { CostContext } from '../../services/calculations/profit'
 import { parseCurrencyInput } from '../../services/format/currency'
@@ -115,6 +116,7 @@ function AddProductForm({
 
 export function ProductsTab({ products, unregistered, orders, context, onSave }: ProductsTabProps) {
   const [adding, setAdding] = useState(false)
+  const photoActions = useProductPhotos()
 
   return (
     <div className="flex flex-col gap-6">
@@ -155,6 +157,11 @@ export function ProductsTab({ products, unregistered, orders, context, onSave }:
         <h2 id="meus-produtos" className="text-lg font-semibold">
           Meus produtos
         </h2>
+        {photoActions.error && (
+          <p role="alert" className="mt-2 text-sm text-red-700">
+            {photoActions.error}
+          </p>
+        )}
         {products.length === 0 ? (
           <p className="mt-2 text-slate-600">Nenhum produto cadastrado ainda.</p>
         ) : (
@@ -166,6 +173,7 @@ export function ProductsTab({ products, unregistered, orders, context, onSave }:
                 orders={orders}
                 context={context}
                 onSave={onSave}
+                photoActions={photoActions}
               />
             ))}
           </ul>

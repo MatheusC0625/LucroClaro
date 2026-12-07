@@ -11,6 +11,7 @@ import { Tabs } from '../components/ui/Tabs'
 import { invoiceStore } from '../db/invoices'
 import { readSpreadsheetFile } from '../services/import/readSpreadsheet'
 import { buildFicha, type FichaItem, type FichaOrder } from '../services/invoice/ficha'
+import { colorOf, variationOf } from '../services/invoice/photos'
 import type { InvoiceRecord } from '../types/invoice'
 
 const DONE_KEY = 'lucro-claro-notas-emitidas'
@@ -59,7 +60,10 @@ export function InvoicePage() {
     }
     try {
       const sheet = await readSpreadsheetFile(file)
-      setOrders(buildFicha(sheet.headers, sheet.rows))
+      const ficha = buildFicha(sheet.headers, sheet.rows)
+      setOrders(ficha)
+      await invoiceStore.rememberColors(ficha.flatMap((order) => order.items))
+      setPhotos(await invoiceStore.photos())
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Não consegui ler este arquivo.')
     }
@@ -95,8 +99,7 @@ export function InvoicePage() {
   async function savePhoto(item: FichaItem, file: File) {
     try {
       const image = await resizeImage(file)
-      await invoiceStore.savePhoto({ key: item.product, image })
-      if (!photos[item.name]) await invoiceStore.savePhoto({ key: item.name, image })
+      await invoiceStore.setPhoto(item.name, colorOf(variationOf(item)), image)
       setPhotos(await invoiceStore.photos())
     } catch {
       setError('Não consegui usar essa foto. Tente um arquivo JPG ou PNG.')
