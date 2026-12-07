@@ -221,6 +221,17 @@ export function FaqPage() {
           </p>
           <Shot name="backup" alt="Tela Configurações com os botões Baixar backup e Restaurar de um backup destacados em azul" />
         </Question>
+        <Question title="Como coloco o Lucro Claro na tela inicial do celular?">
+          <p>
+            No <strong>Android</strong>, abra o site no Chrome, toque nos três pontinhos e escolha{' '}
+            <strong>Adicionar à tela inicial</strong> ou <strong>Instalar app</strong>. No <strong>iPhone</strong>, abra no
+            Safari, toque em <strong>Compartilhar</strong> e em <strong>Adicionar à Tela de Início</strong>.
+          </p>
+          <p>
+            O celular não enxerga os dados do computador. Para levar os seus, baixe o backup no computador e restaure pelo
+            ícone já instalado no celular. Notas guardadas e fotos não vão no backup.
+          </p>
+        </Question>
         <Question title="Como mudo o meu nome na saudação?">
           <p>Clique no lápis ao lado de “Bom dia” na Início. O nome fica guardado só neste navegador.</p>
           <Shot name="nome" alt="Saudação “Boa noite” com o ícone de lápis destacado em azul" />
