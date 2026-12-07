@@ -11,7 +11,7 @@ const shortcuts: { path: string; label: string; icon: IconName }[] = [
   { path: '/mei', label: 'MEI', icon: 'shield' },
 ]
 
-const toneClass = { good: 'text-[#4ade80]', bad: 'text-[#fca5a5]', neutral: 'text-white/70' }
+const toneClass = { good: 'text-green-800', bad: 'text-red-800', neutral: 'text-slate-600' }
 
 export interface SummaryNote {
   text: string
@@ -33,29 +33,29 @@ export function MobileSummary({ title, cents, loss, note, margin, revenue, disco
 
   return (
     <div className="flex flex-col gap-3 md:hidden">
-      <section aria-label={title} className="rounded-3xl border border-hero-line bg-hero p-5 text-white shadow-lg">
-        <p className="text-sm text-white/70">{title}</p>
-        <p className={`mt-1 text-4xl font-bold tracking-tight ${loss ? 'text-[#fca5a5]' : ''}`}>
+      <section aria-label={title} className="rounded-3xl border border-slate-200 bg-card p-5 shadow-lg">
+        <p className="text-sm text-slate-600">{title}</p>
+        <p className={`mt-1 text-4xl font-bold tracking-tight ${loss ? 'text-red-700' : ''}`}>
           <AnimatedMoney cents={cents} />
         </p>
         {margin !== null && (
           <>
-            <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full bg-[#4ade80]" style={{ width: `${share * 100}%` }} />
+            <div aria-hidden="true" className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-200">
+              <div className="h-full rounded-full bg-meter" style={{ width: `${share * 100}%` }} />
             </div>
-            {!loss && <p className="mt-1 text-xs text-white/70">{formatPercent(margin)} das vendas virou lucro</p>}
+            {!loss && <p className="mt-1 text-xs text-slate-600">{formatPercent(margin)} das vendas virou lucro</p>}
           </>
         )}
         {note && <p className={`mt-2 text-sm ${toneClass[note.tone]}`}>{note.text}</p>}
-        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/15 pt-3">
+        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-200 pt-3">
           <div className="min-w-0">
-            <dt className="text-xs text-white/70">Vendas</dt>
+            <dt className="text-xs text-slate-600">Vendas</dt>
             <dd className="text-lg font-semibold">
               <AnimatedMoney cents={revenue} />
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-xs text-white/70">Descontos</dt>
+            <dt className="text-xs text-slate-600">Descontos</dt>
             <dd className="text-lg font-semibold">
               <AnimatedMoney cents={discounts} />
             </dd>
