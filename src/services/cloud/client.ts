@@ -1,6 +1,6 @@
-import type { InvoiceRecord, InvoiceRemoval } from '../../types/invoice'
+import type { Removal, SyncItem } from '../../types/shared'
 import type { BackupData } from '../backup/backupFile'
-import type { CloudInvoiceEntry } from '../sync/invoiceSync'
+import type { CloudEntry } from '../sync/itemSync'
 import type { CloudSnapshot } from '../sync/sync'
 import type { CloudConfig } from './config'
 
@@ -136,7 +136,7 @@ export function createCloudClient(
     }
   }
 
-  async function upsertInvoices(rows: { order_id: string; data: InvoiceRecord | null; saved_at: number; removed: boolean }[]) {
+  async function upsertItems(rows: { order_id: string; data: unknown; saved_at: number; removed: boolean }[]) {
     const userId = session()?.userId
     await invoices('on_conflict=user_id,order_id', {
       method: 'POST',
@@ -185,32 +185,34 @@ export function createCloudClient(
       return values.get('type') === 'recovery' ? 'recovery' : 'signed-in'
     },
 
-    async listInvoices(): Promise<CloudInvoiceEntry[]> {
-      const entries: CloudInvoiceEntry[] = []
+    async listItems(): Promise<CloudEntry[]> {
+      const entries: CloudEntry[] = []
       for (let offset = 0; ; offset += PAGE_SIZE) {
         const rows = await invoices<{ order_id: string; saved_at: number; removed: boolean }[]>(
           `select=order_id,saved_at,removed&order=order_id&limit=${PAGE_SIZE}&offset=${offset}`,
         )
-        entries.push(...rows.map((row) => ({ orderId: row.order_id, savedAt: row.saved_at, removed: row.removed })))
+        entries.push(...rows.map((row) => ({ id: row.order_id, savedAt: row.saved_at, removed: row.removed })))
         if (rows.length < PAGE_SIZE) return entries
       }
     },
 
-    async readInvoices(orderIds: string[]): Promise<unknown[]> {
-      const list = orderIds.map((id) => `"${id.replace(/["\\]/g, '')}"`).join(',')
-      const rows = await invoices<{ data: unknown }[]>(`select=data&removed=is.false&order_id=in.(${encodeURIComponent(list)})`)
-      return rows.map((row) => row.data)
+    async readItems(ids: string[]): Promise<SyncItem[]> {
+      const list = ids.map((id) => `"${id.replace(/["\\]/g, '')}"`).join(',')
+      const rows = await invoices<{ order_id: string; saved_at: number; data: unknown }[]>(
+        `select=order_id,saved_at,data&removed=is.false&order_id=in.(${encodeURIComponent(list)})`,
+      )
+      return rows.map((row) => ({ id: row.order_id, savedAt: row.saved_at, data: row.data }))
     },
 
-    async saveInvoices(records: InvoiceRecord[]): Promise<void> {
-      await upsertInvoices(
-        records.map((record) => ({ order_id: record.orderId, data: record, saved_at: record.savedAt, removed: false })),
+    async saveItems(items: SyncItem[]): Promise<void> {
+      await upsertItems(
+        items.map((item) => ({ order_id: item.id, data: item.data, saved_at: item.savedAt, removed: false })),
       )
     },
 
-    async eraseInvoices(removals: InvoiceRemoval[]): Promise<void> {
-      await upsertInvoices(
-        removals.map((removal) => ({ order_id: removal.orderId, data: null, saved_at: removal.removedAt, removed: true })),
+    async eraseItems(removals: Removal[]): Promise<void> {
+      await upsertItems(
+        removals.map((removal) => ({ order_id: removal.id, data: null, saved_at: removal.removedAt, removed: true })),
       )
     },
 

@@ -125,7 +125,7 @@ describe('notas na conta', () => {
   it('grava na linha do próprio usuário e apaga o conteúdo ao excluir', async () => {
     const { client, calls } = await signedIn([[201, null]])
 
-    await client.eraseInvoices([{ orderId: 'A', removedAt: 7 }])
+    await client.eraseItems([{ id: 'A', removedAt: 7 }])
 
     expect(calls[1].url).toBe(`${config.url}/rest/v1/invoices?on_conflict=user_id,order_id`)
     expect(calls[1].headers.Prefer).toBe('resolution=merge-duplicates,return=minimal')
@@ -135,13 +135,13 @@ describe('notas na conta', () => {
   it('lista sem baixar o conteúdo das notas', async () => {
     const { client, calls } = await signedIn([[200, [{ order_id: 'A', saved_at: 7, removed: false }]]])
 
-    expect(await client.listInvoices()).toEqual([{ orderId: 'A', savedAt: 7, removed: false }])
+    expect(await client.listItems()).toEqual([{ id: 'A', savedAt: 7, removed: false }])
     expect(calls[1].url).toContain('select=order_id,saved_at,removed&')
   })
 
   it('avisa quando a tabela das notas ainda não foi criada', async () => {
     const { client } = await signedIn([[404, { code: 'PGRST205' }]])
 
-    await expect(client.listInvoices()).rejects.toThrow('falta rodar o script das notas')
+    await expect(client.listItems()).rejects.toThrow('falta rodar o script das notas')
   })
 })

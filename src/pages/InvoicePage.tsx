@@ -1,5 +1,6 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { FileDropzone } from '../components/import/FileDropzone'
 import { downloadAllXml } from '../components/invoice/downloadXml'
 import { FichaCard } from '../components/invoice/FichaCard'
@@ -8,9 +9,11 @@ import { SavedInvoices } from '../components/invoice/SavedInvoices'
 import type { XmlFile } from '../components/invoice/XmlBox'
 import { Modal } from '../components/ui/Modal'
 import { PageHeader } from '../components/ui/PageHeader'
-import { dangerButtonClass, primaryButtonClass, secondaryButtonClass } from '../components/ui/styles'
+import { dangerButtonClass, linkClass, primaryButtonClass, secondaryButtonClass } from '../components/ui/styles'
 import { Tabs } from '../components/ui/Tabs'
+import { dayStore, type DayList } from '../db/dayList'
 import { invoiceStore } from '../db/invoices'
+import { useAccount } from '../hooks/useAccount'
 import { cloudEnabled } from '../services/cloud/instance'
 import { readSpreadsheetFile } from '../services/import/readSpreadsheet'
 import { buildFicha, type FichaItem, type FichaOrder } from '../services/invoice/ficha'
@@ -21,7 +24,7 @@ import type { InvoiceRecord } from '../types/invoice'
 const DONE_KEY = 'lucro-claro-notas-emitidas'
 const MAX_FILE_BYTES = 20 * 1024 * 1024
 
-function readDone(): string[] {
+function readOldDone(): string[] {
   try {
     return JSON.parse(localStorage.getItem(DONE_KEY) ?? '[]') as string[]
   } catch {
@@ -29,9 +32,17 @@ function readDone(): string[] {
   }
 }
 
+const loadedAt = (savedAt: number) =>
+  new Date(savedAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
+
 export function InvoicePage() {
-  const [orders, setOrders] = useState<FichaOrder[] | null>(null)
-  const [done, setDone] = useState<string[]>(readDone)
+  const account = useAccount()
+  const signedIn = account.email !== null
+  const [loose, setLoose] = useState<FichaOrder[] | null>(null)
+  const [saved, setSaved] = useState<DayList | null>(null)
+  const [done, setDone] = useState<string[]>([])
+  const [clearing, setClearing] = useState(false)
+  const orders = loose ?? saved?.orders ?? null
   const [hideDone, setHideDone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [tab, setTab] = useState('emitir')
@@ -41,16 +52,22 @@ export function InvoicePage() {
 
   useEffect(() => {
     const failed = () => setError('Seu navegador não permitiu abrir as notas guardadas.')
-    const saved = liveQuery(() => invoiceStore.list()).subscribe({ next: setInvoices, error: failed })
+    const notes = liveQuery(() => invoiceStore.list()).subscribe({ next: setInvoices, error: failed })
     const pictures = liveQuery(() => invoiceStore.photos()).subscribe({ next: setPhotos, error: failed })
+    const list = liveQuery(() => dayStore.list()).subscribe({ next: setSaved, error: failed })
+    const marks = liveQuery(() => dayStore.done()).subscribe({ next: setDone, error: failed })
+    const old = readOldDone()
+    if (old.length > 0) dayStore.importDone(old).then(() => localStorage.removeItem(DONE_KEY), failed)
     return () => {
-      saved.unsubscribe()
+      list.unsubscribe()
+      marks.unsubscribe()
+      notes.unsubscribe()
       pictures.unsubscribe()
     }
   }, [])
 
   async function handleFile(file: File) {
-    setOrders(null)
+    setLoose(null)
     setError(null)
     if (file.size > MAX_FILE_BYTES) {
       setError('O arquivo é grande demais. Exporte um período menor na Central do Vendedor.')
@@ -59,7 +76,8 @@ export function InvoicePage() {
     try {
       const sheet = await readSpreadsheetFile(file)
       const ficha = buildFicha(sheet.headers, sheet.rows)
-      setOrders(ficha)
+      if (signedIn) await dayStore.saveList(ficha)
+      else setLoose(ficha)
       await invoiceStore.rememberColors(ficha.flatMap((order) => order.items))
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Não consegui ler este arquivo.')
@@ -67,13 +85,12 @@ export function InvoicePage() {
   }
 
   function toggle(id: string, checked: boolean) {
-    const next = checked ? [...done.filter((other) => other !== id), id] : done.filter((other) => other !== id)
-    setDone(next)
-    try {
-      localStorage.setItem(DONE_KEY, JSON.stringify(next))
-    } catch {
-      return
-    }
+    dayStore.setDone(id, checked).catch(() => setError('Não consegui guardar a marcação neste navegador.'))
+  }
+
+  async function confirmClear() {
+    await dayStore.clearList()
+    setClearing(false)
   }
 
   async function saveXml(order: FichaOrder, file: XmlFile) {
@@ -115,6 +132,31 @@ export function InvoicePage() {
     <div className="flex flex-col gap-5">
       <FileDropzone onFile={handleFile} />
 
+      {cloudEnabled && !signedIn && (
+        <p className="text-sm text-slate-700">
+          Para ver no celular a lista que você carrega no computador, entre em{' '}
+          <Link to="/conta" className={linkClass}>
+            Minha conta
+          </Link>{' '}
+          nos dois.
+        </p>
+      )}
+
+      {!loose && (signedIn || saved) && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <p>
+            {saved
+              ? `Lista carregada em ${loadedAt(saved.savedAt)}.`
+              : 'Carregue o relatório aqui ou em outro aparelho com a sua conta.'}
+          </p>
+          {signedIn && (
+            <button type="button" className={secondaryButtonClass} onClick={() => void account.syncNow()}>
+              {account.status === 'syncing' ? 'Atualizando...' : 'Atualizar'}
+            </button>
+          )}
+        </div>
+      )}
+
       {orders && (
         <>
           <div className="flex flex-wrap items-center gap-4">
@@ -130,8 +172,12 @@ export function InvoicePage() {
               />
               Esconder as emitidas
             </label>
-            <button type="button" className={secondaryButtonClass} onClick={() => setOrders(null)}>
-              Limpar a tela
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              onClick={() => (loose ? setLoose(null) : setClearing(true))}
+            >
+              {loose ? 'Limpar a tela' : 'Apagar a lista'}
             </button>
             <button
               type="button"
@@ -172,11 +218,19 @@ export function InvoicePage() {
       </PageHeader>
 
       <p className="text-sm text-slate-700">
-        Esta tela mostra dados dos compradores. O relatório só fica enquanto a página está aberta. Ao{' '}
-        <strong>anexar o XML</strong>, o site guarda neste navegador o pedido, o destinatário e a nota
-        {cloudEnabled && ', e também na sua conta, se você tiver entrado nela'}. Isso não entra no backup: guarde também
-        os arquivos XML originais em um lugar seguro.
+        Esta tela mostra dados dos compradores.{' '}
+        {signedIn
+          ? 'Você está na sua conta: a lista do relatório fica guardada nela e aparece nos seus aparelhos, até você carregar outro relatório ou apagar a lista.'
+          : 'O relatório que você carrega sem entrar em uma conta só fica enquanto a página está aberta.'}{' '}
+        Ao <strong>anexar o XML</strong>, o site guarda o pedido, o destinatário e a nota. Nada disso entra no backup:
+        guarde também os arquivos XML originais em um lugar seguro.
       </p>
+
+      {signedIn && account.error && (
+        <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">
+          {account.error}
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="rounded-lg bg-red-50 p-4 text-red-900">
@@ -199,6 +253,23 @@ export function InvoicePage() {
           },
         ]}
       />
+
+      {clearing && (
+        <Modal title="Apagar a lista do dia?" onClose={() => setClearing(false)}>
+          <p className="text-sm">
+            A lista sai deste aparelho e, se você estiver na sua conta, também dela e dos outros aparelhos. As notas
+            guardadas continuam. Para ver a lista de novo, carregue o relatório.
+          </p>
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <button type="button" className={secondaryButtonClass} onClick={() => setClearing(false)}>
+              Cancelar
+            </button>
+            <button type="button" className={dangerButtonClass} onClick={confirmClear}>
+              Apagar a lista
+            </button>
+          </div>
+        </Modal>
+      )}
 
       {removing && (
         <Modal title="Apagar esta nota?" onClose={() => setRemoving(null)}>

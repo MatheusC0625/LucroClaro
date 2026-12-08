@@ -29,4 +29,5 @@ export interface InvoiceRemoval {
 export interface ProductPhoto {
   key: string
   image: string
+  savedAt?: number
 }

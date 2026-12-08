@@ -3,6 +3,7 @@ import type { ExtraCost, FeeSettings } from '../types/cost'
 import type { InvoiceRecord, InvoiceRemoval, ProductPhoto } from '../types/invoice'
 import type { Order } from '../types/order'
 import type { Product } from '../types/product'
+import type { SharedRecord } from '../types/shared'
 
 export interface SettingRecord {
   key: string
@@ -21,6 +22,7 @@ export class LucroClaroDatabase extends Dexie {
   invoices!: EntityTable<InvoiceRecord, 'orderId'>
   photos!: EntityTable<ProductPhoto, 'key'>
   removedInvoices!: EntityTable<InvoiceRemoval, 'orderId'>
+  shared!: EntityTable<SharedRecord, 'key'>
 
   constructor(name: string = REAL_DATABASE_NAME) {
     super(name)
@@ -37,6 +39,9 @@ export class LucroClaroDatabase extends Dexie {
     })
     this.version(3).stores({
       removedInvoices: 'orderId',
+    })
+    this.version(4).stores({
+      shared: 'key',
     })
   }
 }

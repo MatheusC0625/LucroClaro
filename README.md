@@ -39,11 +39,11 @@ Há um botão de **tema claro (creme e laranja) ou escuro (neutro)** no topo. Na
 
 ## Privacidade em primeiro lugar
 
-Não existe servidor. O arquivo é lido no navegador, e os dados ficam salvos só no computador de quem usa (IndexedDB). Nada é enviado pela internet. O importador lê apenas as colunas necessárias: nome, dados bancários e usuários dos compradores presentes no relatório nunca são lidos nem guardados, e há um teste automatizado que garante isso. A única tela que lê dados do comprador é a **Ficha para notas**, que os mostra para você digitar a nota. Ela só guarda, neste navegador, os pedidos em que você anexar o XML da nota, e eles ficam fora do backup.
+Não existe servidor. O arquivo é lido no navegador, e os dados ficam salvos só no computador de quem usa (IndexedDB). Nada é enviado pela internet. O importador lê apenas as colunas necessárias: nome, dados bancários e usuários dos compradores presentes no relatório nunca são lidos nem guardados, e há um teste automatizado que garante isso. A única tela que lê dados do comprador é a **Ficha para notas**, que os mostra para você digitar a nota. Sem conta, ela só guarda, neste navegador, os pedidos em que você anexar o XML da nota. Nada disso entra no backup.
 
 ## Conta opcional
 
-Com um projeto [Supabase](https://supabase.com) configurado, o site passa a oferecer conta com e-mail e senha para ver os mesmos dados no computador e no celular. Pedidos, produtos, custos, taxas, metas e notas fiscais guardadas vão para a conta, protegidos por regras que só deixam cada pessoa ler as próprias linhas. As notas incluem nome, CPF e endereço dos compradores; apagar uma nota apaga esses dados do servidor. As fotos continuam só no aparelho. Sem essa configuração, o site funciona como descrito acima.
+Com um projeto [Supabase](https://supabase.com) configurado, o site passa a oferecer conta com e-mail e senha para ver os mesmos dados no computador e no celular. Pedidos, produtos, custos, taxas, metas, fotos, a lista do dia da Ficha para notas e as notas fiscais guardadas vão para a conta, protegidos por regras que só deixam cada pessoa ler as próprias linhas. A lista e as notas incluem nome, CPF e endereço dos compradores. Cada relatório novo substitui a lista anterior, e apagar a lista ou uma nota apaga esses dados do servidor. Sem essa configuração, o site funciona como descrito acima.
 
 1. Crie um projeto no Supabase e rode `supabase/schema.sql` e depois `supabase/invoices.sql` no editor SQL.
 2. Em Authentication, informe o endereço do site em URL Configuration.

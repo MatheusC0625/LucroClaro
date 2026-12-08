@@ -215,21 +215,25 @@ export function FaqPage() {
                 Minha conta
               </Link>
               , crie um acesso com e-mail e senha e entre com ele no computador e no celular. Pedidos, produtos, custos,
-              taxas, metas e notas fiscais guardadas passam a ficar na conta e aparecem nos dois.
+              taxas, metas, fotos, a lista do dia da Ficha para notas e as notas guardadas passam a ficar na conta e aparecem
+              nos dois.
             </p>
             <p>
-              As notas guardadas levam para a conta o nome, o CPF e o endereço dos compradores. Apagar uma nota apaga
-              esses dados da conta também. As fotos não vão para a conta, e sem entrar o site continua funcionando só
-              neste navegador.
+              A lista do dia e as notas guardadas levam para a conta o nome, o CPF e o endereço dos compradores. A
+              lista é trocada quando você carrega outro relatório, e apagar a lista ou uma nota apaga esses dados da conta
+              também. Sem entrar, o site continua funcionando só neste navegador.
             </p>
           </Question>
         )}
         <Question title="Meus dados estão seguros?">
           <p>
             {cloudEnabled
-              ? 'Sem conta, eles ficam só no seu navegador. Com conta, pedidos, produtos, custos, metas e notas guardadas também ficam no servidor, e só você acessa.'
+              ? 'Sem conta, eles ficam só no seu navegador. Com conta, pedidos, produtos, custos, metas, fotos, a lista do dia e as notas guardadas também ficam no servidor, e só você acessa.'
               : 'Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet.'} O importador não lê nome,
-            endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas. Ela só guarda os pedidos em que você anexar o XML da nota.
+            endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas.{' '}
+            {cloudEnabled
+              ? 'Sem conta, ela só guarda os pedidos em que você anexar o XML da nota. Com conta, guarda também a lista do último relatório.'
+              : 'Ela só guarda os pedidos em que você anexar o XML da nota.'}
           </p>
         </Question>
         <Question title="Como levo meus dados para outro computador?">

@@ -1,7 +1,8 @@
 import { colorFromKey, colorOf, listColors, photoKey, sameColor, variationOf, type PhotoMap } from '../services/invoice/photos'
-import type { InvoiceRecord, InvoiceRemoval } from '../types/invoice'
+import type { InvoiceRecord } from '../types/invoice'
 import type { LucroClaroDatabase } from './database'
 import { getDatabase } from './databases'
+import { photoId } from './photoId'
 
 export function createInvoiceStore(db: LucroClaroDatabase, now: () => number = Date.now) {
   async function photos(): Promise<PhotoMap> {
@@ -10,13 +11,16 @@ export function createInvoiceStore(db: LucroClaroDatabase, now: () => number = D
   }
 
   async function removePhoto(name: string, color: string): Promise<void> {
-    const keys = Object.keys(await photos())
-    await db.photos.bulkDelete(
-      keys.filter((key) => {
-        const found = colorFromKey(key, name)
+    await db.transaction('rw', db.photos, db.removedInvoices, async () => {
+      const matching = (await db.photos.toArray()).filter((photo) => {
+        const found = colorFromKey(photo.key, name)
         return found !== null && sameColor(found, color)
-      }),
-    )
+      })
+      await db.photos.bulkDelete(matching.map((photo) => photo.key))
+      await db.removedInvoices.bulkPut(
+        matching.filter((photo) => photo.image).map((photo) => ({ orderId: photoId(photo.key), removedAt: now() })),
+      )
+    })
   }
 
   return {
@@ -39,35 +43,14 @@ export function createInvoiceStore(db: LucroClaroDatabase, now: () => number = D
       })
     },
 
-    async removals(): Promise<InvoiceRemoval[]> {
-      return db.removedInvoices.toArray()
-    },
-
-    async forgetRemoval(orderId: string): Promise<void> {
-      await db.removedInvoices.delete(orderId)
-    },
-
-    async receive(record: InvoiceRecord): Promise<void> {
-      await db.transaction('rw', db.invoices, db.removedInvoices, async () => {
-        const current = await db.invoices.get(record.orderId)
-        const removal = await db.removedInvoices.get(record.orderId)
-        if ((current && current.savedAt >= record.savedAt) || (removal && removal.removedAt >= record.savedAt)) return
-        await db.invoices.put(record)
-      })
-    },
-
-    async discard(orderId: string, savedAt: number): Promise<void> {
-      await db.transaction('rw', db.invoices, async () => {
-        if ((await db.invoices.get(orderId))?.savedAt === savedAt) await db.invoices.delete(orderId)
-      })
-    },
-
     photos,
     removePhoto,
 
     async setPhoto(name: string, color: string, image: string): Promise<void> {
       await removePhoto(name, color)
-      await db.photos.put({ key: photoKey(name, color), image })
+      const key = photoKey(name, color)
+      await db.photos.put({ key, image, savedAt: now() })
+      await db.removedInvoices.delete(photoId(key))
     },
 
     async rememberColors(items: { product: string; name: string }[]): Promise<void> {

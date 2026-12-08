@@ -1,11 +1,10 @@
 import { liveQuery } from 'dexie'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { exportRealData, restoreRealData } from '../db/backup'
-import { getDatabase } from '../db/databases'
-import { invoiceStore } from '../db/invoices'
+import { syncedStore } from '../db/synced'
 import { useDataMode } from '../hooks/useDataMode'
 import { cloudClient } from '../services/cloud/instance'
-import { syncInvoices } from '../services/sync/invoiceSync'
+import { syncItems } from '../services/sync/itemSync'
 import { syncOnce, type SyncChoice, type SyncState } from '../services/sync/sync'
 import { AccountContext, type AccountValue } from './accountContext'
 
@@ -71,9 +70,9 @@ export function AccountProvider({ children }: { children: ReactNode }) {
           setRevision((current) => current + 1)
         }
         if (result.status !== 'conflict') {
-          await syncInvoices({
-            cloud: { list: cloud.listInvoices, read: cloud.readInvoices, save: cloud.saveInvoices, erase: cloud.eraseInvoices },
-            local: invoiceStore,
+          await syncItems({
+            cloud: { list: cloud.listItems, read: cloud.readItems, save: cloud.saveItems, erase: cloud.eraseItems },
+            local: syncedStore,
           })
         }
         setError(null)
@@ -117,8 +116,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
     const wake = () => {
       if (document.visibilityState === 'visible') void syncNow()
     }
-    const { invoices, removedInvoices } = getDatabase('real')
-    const watched = () => Promise.all([exportRealData(), invoices.toArray(), removedInvoices.toArray()])
+    const watched = () => Promise.all([exportRealData(), syncedStore.list(), syncedStore.removals()])
     const changes = liveQuery(watched).subscribe({ next: schedule, error: () => undefined })
     document.addEventListener('visibilitychange', wake)
     window.addEventListener('online', wake)
