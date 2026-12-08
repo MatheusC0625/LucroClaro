@@ -19,8 +19,8 @@ import type { SyncChoice } from '../services/sync/sync'
 function Privacy() {
   return (
     <p className="text-sm text-slate-700">
-      <strong>Vai para a conta:</strong> pedidos (sem dados de comprador), produtos, custos, taxas e metas.{' '}
-      <strong>Fica só neste aparelho:</strong> notas fiscais guardadas, dados dos compradores e fotos.
+      <strong>Vai para a conta:</strong> pedidos, produtos, custos, taxas, metas e as notas fiscais guardadas, que têm
+      nome, CPF e endereço dos compradores. <strong>Fica só neste aparelho:</strong> as fotos.
     </p>
   )
 }

@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { ExtraCost, FeeSettings } from '../types/cost'
-import type { InvoiceRecord, ProductPhoto } from '../types/invoice'
+import type { InvoiceRecord, InvoiceRemoval, ProductPhoto } from '../types/invoice'
 import type { Order } from '../types/order'
 import type { Product } from '../types/product'
 
@@ -20,6 +20,7 @@ export class LucroClaroDatabase extends Dexie {
   settings!: EntityTable<SettingRecord, 'key'>
   invoices!: EntityTable<InvoiceRecord, 'orderId'>
   photos!: EntityTable<ProductPhoto, 'key'>
+  removedInvoices!: EntityTable<InvoiceRemoval, 'orderId'>
 
   constructor(name: string = REAL_DATABASE_NAME) {
     super(name)
@@ -33,6 +34,9 @@ export class LucroClaroDatabase extends Dexie {
     this.version(2).stores({
       invoices: 'orderId',
       photos: 'key',
+    })
+    this.version(3).stores({
+      removedInvoices: 'orderId',
     })
   }
 }

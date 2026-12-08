@@ -21,6 +21,11 @@ export interface InvoiceRecord extends InvoiceInfo {
   savedAt: number
 }
 
+export interface InvoiceRemoval {
+  orderId: string
+  removedAt: number
+}
+
 export interface ProductPhoto {
   key: string
   image: string

@@ -1,9 +1,13 @@
+import type { InvoiceRecord, InvoiceRemoval } from '../../types/invoice'
 import type { BackupData } from '../backup/backupFile'
+import type { CloudInvoiceEntry } from '../sync/invoiceSync'
 import type { CloudSnapshot } from '../sync/sync'
 import type { CloudConfig } from './config'
 
 export const SESSION_KEY = 'lucro-claro-conta'
 const REFRESH_MARGIN_MS = 60_000
+const PAGE_SIZE = 1000
+const NO_INVOICE_TABLE = 'As notas ainda não vão para a conta: falta rodar o script das notas no Supabase.'
 
 export interface Session {
   accessToken: string
@@ -123,6 +127,24 @@ export function createCloudClient(
 
   const redirect = (to: string) => `redirect_to=${encodeURIComponent(to)}`
 
+  async function invoices<T>(query: string, init: { method?: string; body?: unknown; prefer?: string } = {}) {
+    try {
+      return await call<T>(`/rest/v1/invoices?${query}`, { ...init, token: await token() })
+    } catch (problem) {
+      if (problem instanceof CloudError && problem.status === 404) throw new CloudError(NO_INVOICE_TABLE, 404)
+      throw problem
+    }
+  }
+
+  async function upsertInvoices(rows: { order_id: string; data: InvoiceRecord | null; saved_at: number; removed: boolean }[]) {
+    const userId = session()?.userId
+    await invoices('on_conflict=user_id,order_id', {
+      method: 'POST',
+      body: rows.map((row) => ({ user_id: userId, ...row })),
+      prefer: 'resolution=merge-duplicates,return=minimal',
+    })
+  }
+
   return {
     session,
 
@@ -161,6 +183,35 @@ export function createCloudClient(
       const user = await call<{ id: string; email: string }>('/auth/v1/user', { token: accessToken })
       keep({ access_token: accessToken, refresh_token: refreshToken, expires_in: Number(values.get('expires_in')) || 3600, user })
       return values.get('type') === 'recovery' ? 'recovery' : 'signed-in'
+    },
+
+    async listInvoices(): Promise<CloudInvoiceEntry[]> {
+      const entries: CloudInvoiceEntry[] = []
+      for (let offset = 0; ; offset += PAGE_SIZE) {
+        const rows = await invoices<{ order_id: string; saved_at: number; removed: boolean }[]>(
+          `select=order_id,saved_at,removed&order=order_id&limit=${PAGE_SIZE}&offset=${offset}`,
+        )
+        entries.push(...rows.map((row) => ({ orderId: row.order_id, savedAt: row.saved_at, removed: row.removed })))
+        if (rows.length < PAGE_SIZE) return entries
+      }
+    },
+
+    async readInvoices(orderIds: string[]): Promise<unknown[]> {
+      const list = orderIds.map((id) => `"${id.replace(/["\\]/g, '')}"`).join(',')
+      const rows = await invoices<{ data: unknown }[]>(`select=data&removed=is.false&order_id=in.(${encodeURIComponent(list)})`)
+      return rows.map((row) => row.data)
+    },
+
+    async saveInvoices(records: InvoiceRecord[]): Promise<void> {
+      await upsertInvoices(
+        records.map((record) => ({ order_id: record.orderId, data: record, saved_at: record.savedAt, removed: false })),
+      )
+    },
+
+    async eraseInvoices(removals: InvoiceRemoval[]): Promise<void> {
+      await upsertInvoices(
+        removals.map((removal) => ({ order_id: removal.orderId, data: null, saved_at: removal.removedAt, removed: true })),
+      )
     },
 
     async readSnapshot(): Promise<CloudSnapshot | null> {

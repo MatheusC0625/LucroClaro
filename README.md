@@ -43,9 +43,9 @@ Não existe servidor. O arquivo é lido no navegador, e os dados ficam salvos s�
 
 ## Conta opcional
 
-Com um projeto [Supabase](https://supabase.com) configurado, o site passa a oferecer conta com e-mail e senha para ver os mesmos dados no computador e no celular. Pedidos, produtos, custos, taxas e metas vão para a conta, protegidos por regras que só deixam cada pessoa ler a própria linha. Notas fiscais, dados de compradores e fotos continuam só no aparelho. Sem essa configuração, o site funciona como descrito acima.
+Com um projeto [Supabase](https://supabase.com) configurado, o site passa a oferecer conta com e-mail e senha para ver os mesmos dados no computador e no celular. Pedidos, produtos, custos, taxas, metas e notas fiscais guardadas vão para a conta, protegidos por regras que só deixam cada pessoa ler as próprias linhas. As notas incluem nome, CPF e endereço dos compradores; apagar uma nota apaga esses dados do servidor. As fotos continuam só no aparelho. Sem essa configuração, o site funciona como descrito acima.
 
-1. Crie um projeto no Supabase e rode `supabase/schema.sql` no editor SQL.
+1. Crie um projeto no Supabase e rode `supabase/schema.sql` e depois `supabase/invoices.sql` no editor SQL.
 2. Em Authentication, informe o endereço do site em URL Configuration.
 3. Copie `.env.example` para `.env.local` e preencha o endereço do projeto e a chave pública (nunca a chave secreta). Na Vercel, cadastre as duas variáveis.
 

@@ -198,8 +198,10 @@ export function FaqPage() {
             <strong>Produtos e custos</strong>. Cada cor tem a sua foto, e ela vale para todos os tamanhos daquela cor.
           </p>
           <p>
-            As notas ficam só neste navegador e não entram no backup. Guarde também os arquivos XML originais, porque a
-            lei exige que eles sejam conservados.
+            {cloudEnabled
+              ? 'Sem conta, as notas ficam só neste navegador. Com conta, elas aparecem em todos os aparelhos em que você entrar. Elas não entram no backup.'
+              : 'As notas ficam só neste navegador e não entram no backup.'}{' '}
+            Guarde também os arquivos XML originais, porque a lei exige que eles sejam conservados.
           </p>
         </Question>
       </Group>
@@ -213,18 +215,19 @@ export function FaqPage() {
                 Minha conta
               </Link>
               , crie um acesso com e-mail e senha e entre com ele no computador e no celular. Pedidos, produtos, custos,
-              taxas e metas passam a ser guardados na conta e aparecem nos dois.
+              taxas, metas e notas fiscais guardadas passam a ficar na conta e aparecem nos dois.
             </p>
             <p>
-              Notas fiscais guardadas, dados dos compradores e fotos não vão para a conta. Sem entrar, o site continua
-              funcionando só neste navegador.
+              As notas guardadas levam para a conta o nome, o CPF e o endereço dos compradores. Apagar uma nota apaga
+              esses dados da conta também. As fotos não vão para a conta, e sem entrar o site continua funcionando só
+              neste navegador.
             </p>
           </Question>
         )}
         <Question title="Meus dados estão seguros?">
           <p>
             {cloudEnabled
-              ? 'Sem conta, eles ficam só no seu navegador. Com conta, pedidos, produtos, custos e metas também são guardados no servidor, e só você acessa.'
+              ? 'Sem conta, eles ficam só no seu navegador. Com conta, pedidos, produtos, custos, metas e notas guardadas também ficam no servidor, e só você acessa.'
               : 'Eles ficam só no seu navegador, neste computador. Nada é enviado pela internet.'} O importador não lê nome,
             endereço nem dados de compradores. A única tela que mostra dados de compradores é a Ficha para notas. Ela só guarda os pedidos em que você anexar o XML da nota.
           </p>

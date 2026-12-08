@@ -1,3 +1,4 @@
+import { liveQuery } from 'dexie'
 import { useEffect, useState } from 'react'
 import { FileDropzone } from '../components/import/FileDropzone'
 import { downloadAllXml } from '../components/invoice/downloadXml'
@@ -10,6 +11,7 @@ import { PageHeader } from '../components/ui/PageHeader'
 import { dangerButtonClass, primaryButtonClass, secondaryButtonClass } from '../components/ui/styles'
 import { Tabs } from '../components/ui/Tabs'
 import { invoiceStore } from '../db/invoices'
+import { cloudEnabled } from '../services/cloud/instance'
 import { readSpreadsheetFile } from '../services/import/readSpreadsheet'
 import { buildFicha, type FichaItem, type FichaOrder } from '../services/invoice/ficha'
 import { invoiceFileName } from '../services/invoice/fileName'
@@ -38,18 +40,12 @@ export function InvoicePage() {
   const [removing, setRemoving] = useState<string | null>(null)
 
   useEffect(() => {
-    let cancelled = false
-    Promise.all([invoiceStore.list(), invoiceStore.photos()])
-      .then(([savedInvoices, savedPhotos]) => {
-        if (cancelled) return
-        setInvoices(savedInvoices)
-        setPhotos(savedPhotos)
-      })
-      .catch(() => {
-        if (!cancelled) setError('Seu navegador não permitiu abrir as notas guardadas.')
-      })
+    const failed = () => setError('Seu navegador não permitiu abrir as notas guardadas.')
+    const saved = liveQuery(() => invoiceStore.list()).subscribe({ next: setInvoices, error: failed })
+    const pictures = liveQuery(() => invoiceStore.photos()).subscribe({ next: setPhotos, error: failed })
     return () => {
-      cancelled = true
+      saved.unsubscribe()
+      pictures.unsubscribe()
     }
   }, [])
 
@@ -65,7 +61,6 @@ export function InvoicePage() {
       const ficha = buildFicha(sheet.headers, sheet.rows)
       setOrders(ficha)
       await invoiceStore.rememberColors(ficha.flatMap((order) => order.items))
-      setPhotos(await invoiceStore.photos())
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Não consegui ler este arquivo.')
     }
@@ -91,7 +86,6 @@ export function InvoicePage() {
         fileName: invoiceFileName(order.name, file.info.accessKey),
         savedAt: Date.now(),
       })
-      setInvoices(await invoiceStore.list())
       toggle(order.id, true)
     } catch {
       setError('Não consegui guardar a nota neste navegador.')
@@ -102,7 +96,6 @@ export function InvoicePage() {
     try {
       const image = await resizeImage(file)
       await invoiceStore.setPhoto(item.name, colorOf(variationOf(item)), image)
-      setPhotos(await invoiceStore.photos())
     } catch {
       setError('Não consegui usar essa foto. Tente um arquivo JPG ou PNG.')
     }
@@ -111,7 +104,6 @@ export function InvoicePage() {
   async function confirmRemove() {
     if (!removing) return
     await invoiceStore.remove(removing)
-    setInvoices(await invoiceStore.list())
     setRemoving(null)
   }
 
@@ -180,9 +172,10 @@ export function InvoicePage() {
       </PageHeader>
 
       <p className="text-sm text-slate-700">
-        Esta tela mostra dados dos compradores, e eles não saem do seu computador. O relatório só fica enquanto a página
-        está aberta. Ao <strong>anexar o XML</strong>, o site guarda neste navegador o pedido, o destinatário e a nota.
-        Isso não entra no backup: guarde também os arquivos XML originais em um lugar seguro.
+        Esta tela mostra dados dos compradores. O relatório só fica enquanto a página está aberta. Ao{' '}
+        <strong>anexar o XML</strong>, o site guarda neste navegador o pedido, o destinatário e a nota
+        {cloudEnabled && ', e também na sua conta, se você tiver entrado nela'}. Isso não entra no backup: guarde também
+        os arquivos XML originais em um lugar seguro.
       </p>
 
       {error && (
@@ -210,8 +203,9 @@ export function InvoicePage() {
       {removing && (
         <Modal title="Apagar esta nota?" onClose={() => setRemoving(null)}>
           <p className="text-sm">
-            O XML e os dados do pedido {removing} serão apagados deste navegador. Se você não tiver o arquivo guardado em
-            outro lugar, não dá para recuperar.
+            O XML e os dados do pedido {removing} serão apagados deste navegador
+            {cloudEnabled && ' e, se você estiver na sua conta, também dela e dos outros aparelhos'}. Se você não tiver o
+            arquivo guardado em outro lugar, não dá para recuperar.
           </p>
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <button type="button" className={secondaryButtonClass} onClick={() => setRemoving(null)}>
