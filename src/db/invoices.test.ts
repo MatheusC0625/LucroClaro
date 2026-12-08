@@ -31,7 +31,7 @@ describe('notas guardadas', () => {
     await store.save(record('B', 2))
     expect((await store.list()).map((item) => item.orderId)).toEqual(['B', 'A'])
 
-    await store.remove('B')
+    await store.remove(['B'])
     expect((await store.list()).map((item) => item.orderId)).toEqual(['A'])
   })
 

@@ -12,7 +12,7 @@ interface SavedInvoicesProps {
   invoices: InvoiceRecord[]
   photos: Record<string, string>
   onPhoto: (item: FichaItem, file: File) => void
-  onRemove: (orderId: string) => void
+  onRemove: (orderIds: string[]) => void
 }
 
 const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -28,7 +28,7 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
       (!chosenDay || invoice.issuedOn === chosenDay) &&
       plain(`${invoice.number} ${invoice.orderId} ${invoice.order.name} ${invoice.order.cpf} ${formatCpf(invoice.order.cpf)} ${invoice.accessKey}`).includes(wanted),
   )
-  const downloadLabel = wanted ? 'Baixar as encontradas' : chosenDay ? 'Baixar as notas deste dia' : 'Baixar todas as notas'
+  const which = wanted ? 'as encontradas' : chosenDay ? 'as notas deste dia' : 'todas as notas'
 
   function downloadShown() {
     const inShippingOrder = shown.map((invoice) => invoice.order).sort((a, b) => a.shipBy.localeCompare(b.shipBy))
@@ -67,9 +67,18 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
           </select>
         </div>
         {shown.length > 0 && (
-          <button type="button" className={primaryButtonClass} onClick={downloadShown}>
-            {downloadLabel} ({shown.length})
-          </button>
+          <>
+            <button type="button" className={primaryButtonClass} onClick={downloadShown}>
+              Baixar {which} ({shown.length})
+            </button>
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              onClick={() => onRemove(shown.map((invoice) => invoice.orderId))}
+            >
+              Apagar {which} ({shown.length})
+            </button>
+          </>
         )}
       </div>
 
@@ -101,7 +110,7 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
             <button type="button" className={secondaryButtonClass} onClick={() => downloadXml(invoice)}>
               Baixar XML
             </button>
-            <button type="button" className={secondaryButtonClass} onClick={() => onRemove(invoice.orderId)}>
+            <button type="button" className={secondaryButtonClass} onClick={() => onRemove([invoice.orderId])}>
               Apagar
             </button>
           </div>

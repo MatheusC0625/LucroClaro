@@ -48,7 +48,7 @@ export function InvoicePage() {
   const [tab, setTab] = useState('emitir')
   const [invoices, setInvoices] = useState<InvoiceRecord[]>([])
   const [photos, setPhotos] = useState<Record<string, string>>({})
-  const [removing, setRemoving] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<string[] | null>(null)
 
   useEffect(() => {
     const failed = () => setError('Seu navegador não permitiu abrir as notas guardadas.')
@@ -122,6 +122,14 @@ export function InvoicePage() {
     if (!removing) return
     await invoiceStore.remove(removing)
     setRemoving(null)
+  }
+
+  function downloadRemoving() {
+    const targets = invoices.filter((invoice) => removing?.includes(invoice.orderId))
+    downloadAllXml(
+      targets.map((invoice) => invoice.order),
+      targets,
+    )
   }
 
   const isDone = (id: string) => done.includes(id) || invoices.some((invoice) => invoice.orderId === id)
@@ -202,7 +210,7 @@ export function InvoicePage() {
                 invoice={invoices.find((invoice) => invoice.orderId === order.id)}
                 usedKeys={invoices.filter((invoice) => invoice.orderId !== order.id).map((invoice) => invoice.accessKey)}
                 onSaveXml={(file) => saveXml(order, file)}
-                onRemoveXml={() => setRemoving(order.id)}
+                onRemoveXml={() => setRemoving([order.id])}
               />
             ),
           )}
@@ -272,18 +280,26 @@ export function InvoicePage() {
       )}
 
       {removing && (
-        <Modal title="Apagar esta nota?" onClose={() => setRemoving(null)}>
+        <Modal
+          title={removing.length === 1 ? 'Apagar esta nota?' : `Apagar ${removing.length} notas?`}
+          onClose={() => setRemoving(null)}
+        >
           <p className="text-sm">
-            O XML e os dados do pedido {removing} serão apagados deste navegador
-            {cloudEnabled && ' e, se você estiver na sua conta, também dela e dos outros aparelhos'}. Se você não tiver o
-            arquivo guardado em outro lugar, não dá para recuperar.
+            {removing.length === 1
+              ? `O XML e os dados do pedido ${removing[0]} serão apagados`
+              : `Os XMLs e os dados de ${removing.length} pedidos serão apagados`}{' '}
+            deste navegador{cloudEnabled && ' e, se você usa a conta, também dela e dos outros aparelhos'}. Não dá para
+            desfazer, e a lei exige que você conserve os arquivos XML: baixe antes se não tiver cópia.
           </p>
           <div className="mt-4 flex flex-wrap justify-end gap-2">
             <button type="button" className={secondaryButtonClass} onClick={() => setRemoving(null)}>
               Cancelar
             </button>
+            <button type="button" className={secondaryButtonClass} onClick={downloadRemoving}>
+              Baixar antes
+            </button>
             <button type="button" className={dangerButtonClass} onClick={confirmRemove}>
-              Apagar a nota
+              {removing.length === 1 ? 'Apagar a nota' : `Apagar ${removing.length} notas`}
             </button>
           </div>
         </Modal>

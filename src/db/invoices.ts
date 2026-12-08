@@ -36,10 +36,11 @@ export function createInvoiceStore(db: LucroClaroDatabase, now: () => number = D
       })
     },
 
-    async remove(orderId: string): Promise<void> {
+    async remove(orderIds: string[]): Promise<void> {
       await db.transaction('rw', db.invoices, db.removedInvoices, async () => {
-        await db.invoices.delete(orderId)
-        await db.removedInvoices.put({ orderId, removedAt: now() })
+        const removedAt = now()
+        await db.invoices.bulkDelete(orderIds)
+        await db.removedInvoices.bulkPut(orderIds.map((orderId) => ({ orderId, removedAt })))
       })
     },
 

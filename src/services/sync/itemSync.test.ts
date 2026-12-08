@@ -96,7 +96,7 @@ describe('sincronização das notas', () => {
     await sync(cloud, computer)
     await sync(cloud, phone)
 
-    await phone.notes.remove('A')
+    await phone.notes.remove(['A'])
     await sync(cloud, phone)
     await sync(cloud, computer)
 
@@ -104,6 +104,23 @@ describe('sincronização das notas', () => {
     expect(await computer.ids()).toEqual([])
     expect(await phone.ids()).toEqual([])
     expect(await phone.local.removals()).toEqual([])
+  })
+
+  it('apagar várias notas de uma vez vale para a conta e o outro aparelho', async () => {
+    const cloud = account()
+    const computer = device()
+    const phone = device()
+    const ids = Array.from({ length: 33 }, (_, index) => `P${index}`)
+    for (const id of ids) await computer.notes.save(record(id, 1))
+    await sync(cloud, computer)
+    await sync(cloud, phone)
+
+    await computer.notes.remove(ids)
+    expect(await sync(cloud, computer)).toMatchObject({ erased: 33 })
+    await sync(cloud, phone)
+
+    expect([...cloud.rows.values()].every((row) => row.removed && row.data === null)).toBe(true)
+    expect(await phone.ids()).toEqual([])
   })
 
   it('uma nota anexada de novo depois de apagada volta a valer', async () => {
@@ -134,7 +151,7 @@ describe('sincronização das notas', () => {
     const cloud = account()
     await cloud.save([{ id: 'A', savedAt: 500, data: record('A', 500) }])
     const phone = device({ time: 100 })
-    await phone.notes.remove('A')
+    await phone.notes.remove(['A'])
 
     await sync(cloud, phone)
 
