@@ -1,7 +1,8 @@
 import { useState } from 'react'
+import { issueDays } from '../../services/invoice/days'
 import { formatCpf, type FichaItem } from '../../services/invoice/ficha'
 import { invoiceFileName } from '../../services/invoice/fileName'
-import { formatDate } from '../../services/format/date'
+import { formatDate, todayISO } from '../../services/format/date'
 import type { InvoiceRecord } from '../../types/invoice'
 import { cardClass, inputClass, labelClass, primaryButtonClass, secondaryButtonClass } from '../ui/styles'
 import { downloadAllXml, downloadXml } from './downloadXml'
@@ -18,14 +19,20 @@ const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g
 
 export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvoicesProps) {
   const [search, setSearch] = useState('')
+  const [day, setDay] = useState('')
   const wanted = plain(search.trim())
-  const shown = invoices.filter((invoice) =>
-    plain(`${invoice.number} ${invoice.orderId} ${invoice.order.name} ${invoice.order.cpf} ${formatCpf(invoice.order.cpf)} ${invoice.accessKey}`).includes(wanted),
+  const days = issueDays(invoices)
+  const chosenDay = days.some((entry) => entry.day === day) ? day : ''
+  const shown = invoices.filter(
+    (invoice) =>
+      (!chosenDay || invoice.issuedOn === chosenDay) &&
+      plain(`${invoice.number} ${invoice.orderId} ${invoice.order.name} ${invoice.order.cpf} ${formatCpf(invoice.order.cpf)} ${invoice.accessKey}`).includes(wanted),
   )
+  const downloadLabel = wanted ? 'Baixar as encontradas' : chosenDay ? 'Baixar as notas deste dia' : 'Baixar todas as notas'
 
   function downloadShown() {
     const inShippingOrder = shown.map((invoice) => invoice.order).sort((a, b) => a.shipBy.localeCompare(b.shipBy))
-    downloadAllXml(inShippingOrder, shown)
+    downloadAllXml(inShippingOrder, shown, chosenDay)
   }
 
   if (invoices.length === 0) {
@@ -45,9 +52,23 @@ export function SavedInvoices({ invoices, photos, onPhoto, onRemove }: SavedInvo
           </label>
           <input id="buscar-nota" className={inputClass} value={search} onChange={(event) => setSearch(event.target.value)} />
         </div>
+        <div>
+          <label htmlFor="dia-nota" className={labelClass}>
+            Emitidas em
+          </label>
+          <select id="dia-nota" className={inputClass} value={chosenDay} onChange={(event) => setDay(event.target.value)}>
+            <option value="">Todos os dias</option>
+            {days.map((entry) => (
+              <option key={entry.day} value={entry.day}>
+                {entry.day === todayISO() ? 'Hoje, ' : ''}
+                {formatDate(entry.day)} ({entry.count})
+              </option>
+            ))}
+          </select>
+        </div>
         {shown.length > 0 && (
           <button type="button" className={primaryButtonClass} onClick={downloadShown}>
-            {wanted ? 'Baixar as encontradas' : 'Baixar todas as notas'} ({shown.length})
+            {downloadLabel} ({shown.length})
           </button>
         )}
       </div>

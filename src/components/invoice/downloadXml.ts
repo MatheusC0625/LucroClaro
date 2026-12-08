@@ -15,7 +15,7 @@ export function downloadXml(record: InvoiceRecord) {
   save(record.xml, 'application/xml', invoiceFileName(record.order.name, record.accessKey))
 }
 
-export function downloadAllXml(orders: FichaOrder[], invoices: InvoiceRecord[]) {
+export function downloadAllXml(orders: FichaOrder[], invoices: InvoiceRecord[], day = '') {
   const entries = orders.flatMap((order, index) => {
     const found = invoices.find((invoice) => invoice.orderId === order.id)
     if (!found) return []
@@ -26,5 +26,5 @@ export function downloadAllXml(orders: FichaOrder[], invoices: InvoiceRecord[]) 
   const pad = (part: number) => String(part).padStart(2, '0')
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 
-  save(createZip(entries, now) as Uint8Array<ArrayBuffer>, 'application/zip', `notas-${today}.zip`)
+  save(createZip(entries, now) as Uint8Array<ArrayBuffer>, 'application/zip', `notas-${day || today}.zip`)
 }

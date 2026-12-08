@@ -191,7 +191,7 @@ export function FaqPage() {
         <Question title="Como guardo o XML das notas e a foto dos produtos?">
           <p>
             Na Ficha para notas, use <strong>Anexar XML da nota</strong> no pedido. Ele passa a aparecer na aba Notas
-            guardadas, onde dá para buscar e baixar o arquivo, já com o nome do destinatário. Na aba Emitir, <strong>Baixar todas as notas</strong> junta em um arquivo .zip as notas dos pedidos que estão na tela, numeradas na mesma ordem. A aba Notas guardadas tem o mesmo botão para tudo o que está guardado. O site recusa a nota se o nome, o CPF ou o valor dos produtos não forem os do pedido.
+            guardadas, onde dá para buscar e baixar o arquivo, já com o nome do destinatário. Na aba Emitir, <strong>Baixar todas as notas</strong> junta em um arquivo .zip as notas dos pedidos que estão na tela, numeradas na mesma ordem. A aba Notas guardadas tem o mesmo botão para tudo o que está guardado; para baixar só as de um dia, escolha a data em <strong>Emitidas em</strong>. O site recusa a nota se o nome, o CPF ou o valor dos produtos não forem os do pedido.
           </p>
           <p>
             Para a foto, clique em <strong>Adicionar foto</strong> ao lado do produto, aqui na ficha ou em{' '}
