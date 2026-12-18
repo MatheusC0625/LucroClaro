@@ -90,6 +90,17 @@ export function FaqPage() {
       </Group>
 
       <Group id="faq-dia-mes" title="Dia e mês">
+        <Question title="Onde vejo o lucro da loja desde o começo?">
+          <p>
+            Na Início, na aba <strong>Desde o início</strong>. Ela soma todos os pedidos que estão no site e mostra o
+            lucro total, a conta de tudo e cada mês. O total vale a partir do primeiro relatório que você importou, e o
+            site avisa os meses sem pedidos importados no meio do caminho.
+          </p>
+          <p>
+            O valor de compra de cada produto é o cadastrado hoje, também nos meses antigos. O total não desconta o DAS
+            do MEI.
+          </p>
+        </Question>
         <Question title="Como comparar o dia em vez do mês?">
           <p>
             Use o botão <strong>Dia | Mês</strong> no topo. Ele aparece na Início, em Comparar e em Lucro por produto.

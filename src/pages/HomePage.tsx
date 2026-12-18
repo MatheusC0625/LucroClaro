@@ -4,6 +4,7 @@ import { ProductResults } from '../components/dashboard/ProductResults'
 import { ChampionsCard } from '../components/home/ChampionsCard'
 import { GoalsCard } from '../components/home/GoalsCard'
 import { Greeting } from '../components/home/Greeting'
+import { LifetimeTab } from '../components/home/LifetimeTab'
 import { MeiBlock } from '../components/home/MeiBlock'
 import { MobileSummary, type SummaryNote } from '../components/home/MobileSummary'
 import { MonthMath } from '../components/home/MonthMath'
@@ -381,6 +382,7 @@ export function HomePage() {
           { id: 'geral', label: 'Visão geral', content: overview },
           { id: 'do-mes', label: 'Produtos', content: products },
           { id: 'metas', label: 'Metas', content: goals },
+          { id: 'total', label: 'Desde o início', content: <LifetimeTab orders={orders} context={context} today={today} /> },
         ]}
       />
     </section>
