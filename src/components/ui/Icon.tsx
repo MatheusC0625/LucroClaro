@@ -22,6 +22,7 @@ const paths = {
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   menu: 'M4 7h16M4 12h16M4 17h16',
   close: 'M6 6l12 12M18 6 6 18',
+  chat: 'M4 5h16v11H9l-5 4V5Zm4 4h8m-8 3h5',
   pencil: 'M4 20h4L19 9l-4-4L4 16v4Zm9-13 4 4',
 }
 

@@ -6,7 +6,7 @@ import { formatDate, isValidISODate } from '../format/date'
 
 export const BACKUP_APP = 'lucro-claro'
 export const BACKUP_VERSION = 1
-export const BACKUP_SETTING_KEYS = ['goal', 'mei', 'reports']
+export const BACKUP_SETTING_KEYS = ['goal', 'mei', 'reports', 'replies']
 
 export interface BackupSetting {
   key: string

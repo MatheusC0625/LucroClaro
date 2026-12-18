@@ -9,6 +9,7 @@ import { InvoicePage } from '../pages/InvoicePage'
 import { MeiPage } from '../pages/MeiPage'
 import { NotFoundPage } from '../pages/NotFoundPage'
 import { ProfitByProductPage } from '../pages/ProfitByProductPage'
+import { ReplyPage } from '../pages/ReplyPage'
 import { SettingsPage } from '../pages/SettingsPage'
 import { ProductsPage } from '../pages/ProductsPage'
 
@@ -55,6 +56,10 @@ export const router = createBrowserRouter([
       {
         path: '/notas',
         element: <InvoicePage />,
+      },
+      {
+        path: '/respostas',
+        element: <ReplyPage />,
       },
       {
         path: '/configuracoes',

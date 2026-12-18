@@ -22,6 +22,7 @@ export const navGroups: { title: string; items: NavItem[] }[] = [
       { path: '/importar', label: 'Importar', icon: 'upload' },
       { path: '/notas', label: 'Ficha para notas', icon: 'receipt' },
       { path: '/produtos', label: 'Produtos e custos', icon: 'box' },
+      { path: '/respostas', label: 'Respostas às avaliações', icon: 'chat' },
       { path: '/mei', label: 'Controle MEI', icon: 'shield' },
     ],
   },

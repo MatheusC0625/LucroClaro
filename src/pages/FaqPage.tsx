@@ -206,6 +206,24 @@ export function FaqPage() {
         </Question>
       </Group>
 
+      <Group id="faq-respostas" title="Respostas às avaliações">
+        <Question title="Como uso as respostas prontas?">
+          <p>
+            Em{' '}
+            <Link to="/respostas" className={linkClass}>
+              Respostas às avaliações
+            </Link>
+            , escolha a nota, o que o comprador mandou (só estrelas, texto, foto ou vídeo) e o assunto. O site mostra as
+            respostas que servem; clique em <strong>Copiar</strong> e cole na Shopee.
+          </p>
+          <p>
+            O site não lê as suas avaliações, então quem escolhe a situação é você. Preencha o nome da loja e um emoji
+            para as respostas saírem com a sua cara. O emoji só aparece nas notas 4 e 5. Confira na Shopee o limite de
+            caracteres: cada resposta mostra o seu tamanho.
+          </p>
+        </Question>
+      </Group>
+
       <Group id="faq-dados" title="Seus dados">
         {cloudEnabled && (
           <Question title="Como funciona a conta?">
